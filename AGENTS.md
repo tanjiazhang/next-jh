@@ -154,3 +154,12 @@ git add -A && git commit -m "v2: 以新 tag 重建补丁集"
 - **加了改动但忘了 `build_patches.py`**：补丁集缺这一项，版本更新时该改动不会迁移；补跑即可（清单由 git 提供，不漏）。
 - **部署后想恢复**：`python tools/deploy.py --rollback`。
 - **确认新 DLL 是否生效**：`--status` 比哈希；或 `tools/dotnet-tools/ilspycmd.exe -t <类名> "<游戏目录>\...\Assembly-CSharp.dll"` 反编译看 IL。
+
+## 9. 定制版本号（所有对话必须遵守）
+
+**唯一真相源**：`src/CustomVersion.cs` 的 `CustomVersion.Text`。
+
+1. 只要本工程有任何改动（`src/` 逻辑、新增/删除 `.cs`、`patches/`、`AGENTS.md` / `README.md` / `docs/`、`db1.txt` / `db2*.txt` 明文数据、工具脚本），**当次对话必须把版本号尾号 +1**（如 `v0.3` → `v0.4`），并随本次改动一起编译、固化补丁、部署；一次对话内多步改动只递增一次。
+2. 显示位置：游戏内左下角由 `src/AppGame.cs` 的 `OnGUI()` 用 `GUI.Label` 常显 `CustomVersion.Text`；登录界面 `banbentext`（`src/SweetPotato/LoginViewNew.cs` 初始化末尾 `SetLocalText(1172, ...)`）也追加同一常量。文本保持纯 ASCII `Custom vX.Y`（IMGUI 默认字体没有中文字形）；不为此新增 UI 控件、不改 prefab。
+3. 每次交付汇报必须写明当前版本号；验收时除第 7 节各项外，还要确认登录界面左下角显示的是新版本号。
+4. 禁止只改逻辑不更版本号，禁止在其它文件硬编码第二份版本号。

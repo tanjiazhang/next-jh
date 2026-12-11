@@ -47,12 +47,13 @@ internal class QingShenGongState : IPlayerState
 			axis = WorldManager.Instance.m_PlayerInputAction.Main.Move.ReadValue<Vector2>().x;
 			axis2 = WorldManager.Instance.m_PlayerInputAction.Main.Move.ReadValue<Vector2>().y;
 		}
-		// 无方向输入时默认向前，与按住 MoveForward 一致；避免零向量朝向与空动画
-		if (axis == 0f && axis2 == 0f)
+		// 无方向输入时默认沿角色朝向（不是相机朝向），避免零向量朝向与空动画
+		bool noDirection = axis == 0f && axis2 == 0f;
+		if (noDirection)
 		{
 			axis2 = 1f;
 		}
-		Vector3 forward = Camera.main.transform.forward;
+		Vector3 forward = (noDirection ? PlayerController.Instance.transform.forward : Camera.main.transform.forward);
 		Vector3 right = Camera.main.transform.right;
 		forward.y = 0f;
 		right.y = 0f;

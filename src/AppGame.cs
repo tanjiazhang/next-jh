@@ -303,6 +303,8 @@ public class AppGame : MonoBehaviour
 
 	public GUIStyle labelStyle;
 
+	private static GUIStyle s_VersionStyle;
+
 	[Header("测试，需要打印或者断点的角色id:")]
 	public int testRoleId;
 
@@ -1145,6 +1147,13 @@ public class AppGame : MonoBehaviour
 			string text = "fps:" + m_FPS + " SRP " + flag + " OM " + flag2 + " MU " + num2.ToString("F2") + " MR " + num3.ToString("F2") + " SC " + num;
 			GUI.Label(new Rect(330f, 50f, 200f, 40f), text, labelStyle);
 		}
+		if (s_VersionStyle == null)
+		{
+			s_VersionStyle = new GUIStyle(GUI.skin.label);
+			s_VersionStyle.fontSize = 16;
+			s_VersionStyle.normal.textColor = new UnityEngine.Color(1f, 1f, 1f, 0.8f);
+		}
+		GUI.Label(new Rect(12f, (float)Screen.height - 26f, 260f, 22f), CustomVersion.Text, s_VersionStyle);
 	}
 
 	public void LoadFinishedData(bool isNewGame)

@@ -1375,11 +1375,13 @@ public class PlayerStateComponent : MonoBehaviour
 		{
 			m_PlayerStateData = ResourceManager.Instance.GetPrefabMix<PlayerStateData>("Prefab/PlayerStateData.asset");
 		}
-		if (m_MoveState != MoveState.MS_IDLE && m_MoveState != MoveState.MS_RUN && m_MoveState != MoveState.MS_RUN2 && m_MoveState != MoveState.MS_MOVE_LOCK_BACK && m_MoveState != MoveState.MS_MOVE_LOCK_RIGHT && m_MoveState != MoveState.MS_MOVE_LOCK_LEFT && m_MoveState != MoveState.MS_MOVE_LOCK)
+		// 只排除被动受控（控制类 buff / 脚本禁移动）与已在 dash 中的状态；
+		// 其余状态一律允许 dash（含跳跃、下落、空中、水上等）
+		if (m_PlayerController.IsInControlBuff() || PlayerController.Instance.m_bBanMoveByScript || m_MoveState == MoveState.MS_DASH_FRONT || m_MoveState == MoveState.MS_DASH_BACK || m_MoveState == MoveState.MS_DASH_LEFT || m_MoveState == MoveState.MS_DASH_RIGHT)
 		{
 			return;
 		}
-		// 无方向输入时不再拦截，方向由 QingShenGongState 默认取向前
+		// 无方向输入时不再拦截，方向由 QingShenGongState 默认取角色朝向
 		if (m_MoveState == MoveState.MS_RUN2)
 		{
 			if (EnterCheckQingGongState(MoveState.MS_RUN_TAXUE))

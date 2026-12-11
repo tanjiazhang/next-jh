@@ -19,6 +19,18 @@ public class QingGongGraphMgr
 
 	private List<int> _needRemoveCdKeys = new List<int>();
 
+	// 轻身功 CD 模式开关：false=原版每次使用都进 CD；true=累计 3 次才进 CD。
+	public static bool s_QingShenGongCountMode = true;
+
+	private const int QingShenGongGroup = 109;
+
+	private const int QingShenGongMaxCount = 3;
+
+	private int m_QingShenUseCount;
+
+	// 当期累计窗口的起点（第一次使用时记录，后续使用不刷新）。
+	private float m_QingShenWindowStart = -1f;
+
 	public QingGongGraphMgr(NpcEntity unitEntity)
 	{
 		m_UnitEntity = unitEntity;
@@ -60,8 +72,23 @@ public class QingGongGraphMgr
 		return value - Time.realtimeSinceStartup;
 	}
 
+	private bool TryGetQingShenGongNode(int nodeId, out QingGong_node node)
+	{
+		node = QingGong_node.GetInfoById(nodeId);
+		return node != null && node.groupId == QingShenGongGroup && node.cd > 0;
+	}
+
 	public bool IsInCoolDown(int nodeId)
 	{
+		if (s_QingShenGongCountMode && m_QingShenUseCount > 0)
+		{
+			QingGong_node node;
+			if (TryGetQingShenGongNode(nodeId, out node) && Time.realtimeSinceStartup - m_QingShenWindowStart > (float)node.cd / 1000f)
+			{
+				m_QingShenUseCount = 0;
+				m_QingShenWindowStart = -1f;
+			}
+		}
 		if (m_QingGongCd.TryGetValue(nodeId, out var value) && value - Time.realtimeSinceStartup > 0f)
 		{
 			return true;
@@ -74,6 +101,20 @@ public class QingGongGraphMgr
 		QingGong_node infoById = QingGong_node.GetInfoById(nodeId);
 		if (infoById != null && infoById.cd > 0)
 		{
+			if (s_QingShenGongCountMode && infoById.groupId == QingShenGongGroup)
+			{
+				if (m_QingShenUseCount == 0)
+				{
+					m_QingShenWindowStart = Time.realtimeSinceStartup;
+				}
+				m_QingShenUseCount++;
+				if (m_QingShenUseCount < QingShenGongMaxCount)
+				{
+					return;
+				}
+				m_QingShenUseCount = 0;
+				m_QingShenWindowStart = -1f;
+			}
 			m_QingGongCd[infoById.id] = (float)infoById.cd / 1000f + Time.realtimeSinceStartup;
 			MPEventManager.Instance.AddNewEventSingle(MPETypes.UPDATE_HEADBUFF);
 		}

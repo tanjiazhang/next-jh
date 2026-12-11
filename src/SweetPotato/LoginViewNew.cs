@@ -238,7 +238,7 @@ public class LoginViewNew : Form
 		StartCoroutine(WaitLoadingFinish());
 		AppGame.Instance.m_LockCameraView = false;
 		WorldManager.Instance.ShowOrHideCursor(show: true, checkCameraLock: false);
-		banbentext.SetLocalText(1172, ComString.curversion, Application.version + "(" + Tools.gameVersion + ")");
+		banbentext.SetLocalText(1172, ComString.curversion, Application.version + "(" + Tools.gameVersion + ") " + CustomVersion.Text);
 		AppGame.Instance.CheckDlc();
 		if (WorldManager.Instance != null)
 		{
