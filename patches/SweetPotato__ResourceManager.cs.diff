@@ -1,6 +1,6 @@
 --- a/SweetPotato/ResourceManager.cs
 +++ b/SweetPotato/ResourceManager.cs
-@@ -311,9 +311,9 @@
+@@ -311,9 +311,10 @@
  			{
  				m_LoadedBundle[assetBundleName] = acq.assetBundle;
  			}
@@ -8,6 +8,7 @@
 -			loadingCount--;
 -		}
 +		}
++		// Custom: 无论是否找到资源路径都必须归零，否则 loadingCount 泄漏，Loading 界面会等满 10 秒上限
 +		m_LoadingBundle.Remove(assetBundleName);
 +		loadingCount--;
  	}

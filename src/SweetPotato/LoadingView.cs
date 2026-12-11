@@ -576,6 +576,7 @@ public class LoadingView : Form
 			obj?.RefreshQuest();
 			obj?.CheckSkillsCoolDown();
 			Debuger.DiagFormat("LoadingPost cost {0}ms loadingCount={1} wait={2}s", (Time.realtimeSinceStartup - m_SubScenePostStartTime) * 1000f, ResourceManager.loadingCount, m_WaitLoadingCount);
+			// Custom: Floyd 寻路数据延迟到进游戏时加载（登录界面不需要，省约 1 秒启动时间）
 			if (WorldManager.Instance.m_PlayerEntity != null && !FloydManager.s_Loaded)
 			{
 				Singleton<FloydManager>.Instance.Load();

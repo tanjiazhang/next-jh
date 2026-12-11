@@ -1,6 +1,6 @@
 {
   "schema": "nextjh-patches/v1",
-  "generated": "2026-12-11 23:51:57",
+  "generated": "2026-12-12 00:03:46",
   "baselineSource": "git:baseline/original",
   "baselineTag": "baseline/original",
   "current": "src",
@@ -66,7 +66,7 @@
       "isNew": false,
       "hunks": 1,
       "baselineSha256": "decfa3f617f7c35d71d286ec56a638d2c36d3305030d35da8ba02161f4218b5a",
-      "modifiedSha256": "547416e8a6d22d7e929834db8826743ec2aabc0a226625bfdab18cdb3399a43b",
+      "modifiedSha256": "095f30d6485dc7e57e5343abfc21c720e3ca35ac5b2e3eb26649cc95e7950815",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -174,7 +174,7 @@
       "isNew": false,
       "hunks": 9,
       "baselineSha256": "313a5bec5660df6ce270a9c260d35cdc68810d66f37aec7384d60b4a189959c7",
-      "modifiedSha256": "fecceea303c0fb1997b740f79471b3d181a8f3ab31b2543cad5f5c8e44183337",
+      "modifiedSha256": "dbac289a26ab70bf3b21ccbafcf713a5ea28e46427ac802a15398e7a5943b6a6",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -282,7 +282,7 @@
       "isNew": false,
       "hunks": 13,
       "baselineSha256": "f792b08f425f628dd58b6bf4a2d128c64a228f57ca31f35eb2eb6eb2687e0832",
-      "modifiedSha256": "05e7bd7ba5e59220eb3be72896916a5732203ff8b0caa4fa32e6da9846fb6ea9",
+      "modifiedSha256": "929c25601e02c3919cf7c486c36ee921d3e8ed6072f5f52eeb77f6e47b995c7f",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -330,7 +330,7 @@
       "isNew": false,
       "hunks": 2,
       "baselineSha256": "a6510aa5214c2077fe8077cad351ca0164824c0be214cf96a9c3f57bfe18f7b5",
-      "modifiedSha256": "2a0aee931bac7003ad44950afc0de3cbd9fc815aaf5fd91e21e6b9a49b2fc487",
+      "modifiedSha256": "f654d28f3c1919a9aecdb10799373f487c452a718ed4cc2474506e3d93e090ba",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {

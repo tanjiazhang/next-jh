@@ -4,6 +4,7 @@ public class Debuger
 {
 	public static bool EnableLog = false;
 
+	// Custom: 诊断耗时打点开关（普通日志 EnableLog 默认关闭，仅保留关键耗时输出）
 	public static bool DiagLog = true;
 
 	public static void DiagFormat(string format, params object[] args)

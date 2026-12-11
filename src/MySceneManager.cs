@@ -692,6 +692,7 @@ public class MySceneManager : MonoBehaviour
 	public void Update()
 	{
 		UpdateReleaseAsset();
+		// Custom: 登录地图（type==3）无实质功能，跳过所有 3D 分块场景加载，只保留 UI
 		if (WorldManager.Instance != null && WorldManager.Instance.m_CurMapinfo != null && WorldManager.Instance.m_CurMapinfo.type == 3)
 		{
 			return;

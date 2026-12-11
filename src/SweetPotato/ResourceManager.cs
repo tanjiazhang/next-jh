@@ -312,6 +312,7 @@ public class ResourceManager : MonoBehaviour
 				m_LoadedBundle[assetBundleName] = acq.assetBundle;
 			}
 		}
+		// Custom: 无论是否找到资源路径都必须归零，否则 loadingCount 泄漏，Loading 界面会等满 10 秒上限
 		m_LoadingBundle.Remove(assetBundleName);
 		loadingCount--;
 	}
