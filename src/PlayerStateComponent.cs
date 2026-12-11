@@ -1379,19 +1379,7 @@ public class PlayerStateComponent : MonoBehaviour
 		{
 			return;
 		}
-		bool flag = key == KeyCode.None && Input.GetAxis("Horizontal") == 0f && Input.GetAxis("Vertical") == 0f;
-		bool flag2 = WorldManager.Instance.m_PlayerInputAction != null && !WorldManager.Instance.m_PlayerInputAction.Main.Move.IsPressed();
-		if (!WorldManager.Instance.IsShouBing())
-		{
-			if (flag)
-			{
-				return;
-			}
-		}
-		else if (flag && flag2)
-		{
-			return;
-		}
+		// 无方向输入时不再拦截，方向由 QingShenGongState 默认取向前
 		if (m_MoveState == MoveState.MS_RUN2)
 		{
 			if (EnterCheckQingGongState(MoveState.MS_RUN_TAXUE))

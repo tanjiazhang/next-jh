@@ -68,6 +68,16 @@ def game_running() -> bool:
         return False
 
 
+def find_game_root(path: Path) -> Path | None:
+    """归一到真正含游戏 exe 的目录：支持游戏根目录本身，或其外层根目录（同名子目录才是根目录）。"""
+    if (path / EXE_NAME).is_file():
+        return path
+    inner = path / path.name
+    if (inner / EXE_NAME).is_file():
+        return inner
+    return None
+
+
 def resolve_game_dir(explicit: str | None) -> Path:
     cfg = {}
     if CONFIG.is_file():
@@ -78,10 +88,11 @@ def resolve_game_dir(explicit: str | None) -> Path:
     chosen = explicit or os_env() or cfg.get("gameDir")
     if chosen:
         p = Path(chosen)
-        if not (p / EXE_NAME).is_file():
-            print(f"[FAIL] 该目录下没有 {EXE_NAME}：{p}", file=sys.stderr)
+        root = find_game_root(p)
+        if root is None:
+            print(f"[FAIL] 该目录及其同名子目录下都没有 {EXE_NAME}：{p}", file=sys.stderr)
             sys.exit(2)
-        return p
+        return root
     found = [p for p in CANDIDATES if (p / EXE_NAME).is_file()]
     if len(found) == 1:
         print(f"[INFO] 自动探测到游戏目录：{found[0]}")

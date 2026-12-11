@@ -6,7 +6,7 @@ echo ============================================
 echo   应用 DLL 到游戏目录
 echo ============================================
 echo.
-echo 稍后请在弹出的窗口里自己选择游戏目录（包含游戏主程序 exe 的目录）。
+echo 若记住了上一次的游戏目录，会先询问是否复用；否则直接输入路径。
 echo 使用前先退出游戏；替换前会自动备份原 DLL，异常可用 deploy.py --rollback 回滚。
 echo 本脚本使用已提交的 bin/Assembly-CSharp.dll，不会重新编译。
 echo.
@@ -16,7 +16,7 @@ if not exist "bin\Assembly-CSharp.dll" (
     goto end
 )
 
-powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = '选择游戏目录（包含游戏主程序 exe 的目录）'; $d.ShowNewFolderButton = $false; if ($d.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Write-Host '[CANCEL] 已取消，未改动任何文件'; exit 1 }; Write-Host ('[INFO] 已选择: ' + $d.SelectedPath); & python tools\deploy.py --game-dir $d.SelectedPath --no-build; exit $LASTEXITCODE"
+python tools\select_game_dir.py --no-build
 if errorlevel 1 goto fail
 
 echo.
