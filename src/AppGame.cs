@@ -529,6 +529,7 @@ public class AppGame : MonoBehaviour
 	public bool IsDangMoJiangHu => CurGameType == GameSaving.GAME_TYPE.GT_DANGMO;
 
 	public bool IsQuitingGame { get; set; }
+	private bool m_ExitSaveRequested;
 
 	[DllImport("user32.dll")]
 	public static extern int SetCursorPos(int x, int y);
@@ -1222,6 +1223,7 @@ public class AppGame : MonoBehaviour
 
 	public void BeginGame(bool reinitcsv = false)
 	{
+		SaveAutoSlotBeforeLeaving();
 		Time.timeScale = 1f;
 		if (m_bInitedGame && !reinitcsv)
 		{
@@ -1455,6 +1457,45 @@ public class AppGame : MonoBehaviour
 		{
 			(MainUILayer.Instance.PushForm("EndingView") as EndingView).Show(gameEndId);
 		}
+	}
+
+	private bool CanSaveAutoSlot()
+	{
+		return PlayerController.Instance != null && WorldManager.Instance != null && WorldManager.Instance.m_PlayerEntity != null && !GameSaving.Instance.IsLoadingData;
+	}
+
+	public void SaveAutoSlotBeforeLeaving()
+	{
+		if (!CanSaveAutoSlot())
+		{
+			return;
+		}
+		GameSaving.Instance.SaveAutoSlotAsync(GameSaving.Instance.InitFileInfo(GameSaving.AutoSlotFileName));
+	}
+
+	public void RequestExitGame()
+	{
+		if (m_ExitSaveRequested)
+		{
+			return;
+		}
+		m_ExitSaveRequested = true;
+		if (!CanSaveAutoSlot())
+		{
+			Application.Quit();
+			return;
+		}
+		StartCoroutine(ExitSaveRoutine());
+	}
+
+	private IEnumerator ExitSaveRoutine()
+	{
+		SaveAutoSlotBeforeLeaving();
+		while (!GameSaving.Instance.IsAutoSlotSaveDone)
+		{
+			yield return null;
+		}
+		Application.Quit();
 	}
 
 	public void SaveDataAuto(bool isFromQuest = false)
@@ -1914,7 +1955,7 @@ public class AppGame : MonoBehaviour
 		{
 			if (closeGame)
 			{
-				Application.Quit();
+				RequestExitGame();
 			}
 		}, confirmBtnOnly: true);
 	}
@@ -2285,6 +2326,12 @@ public class AppGame : MonoBehaviour
 	private void OnApplicationQuit()
 	{
 		IsQuitingGame = true;
+		GameSaving.Instance.WaitForAutoSlotSave();
+		if (!m_ExitSaveRequested)
+		{
+			SaveAutoSlotBeforeLeaving();
+		}
+		GameSaving.Instance.WaitForAutoSlotSave();
 		Cursor.visible = true;
 		Cursor.lockState = CursorLockMode.None;
 	}

@@ -137,7 +137,7 @@ public class MenuView : Form
 
 	public void OnButtonExit()
 	{
-		Application.Quit();
+		AppGame.Instance.RequestExitGame();
 	}
 
 	public void OnclickShowTips()

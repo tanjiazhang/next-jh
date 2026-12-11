@@ -3118,7 +3118,7 @@ public class SettingViewNew : Form
 	private void OnTuichuyouxiBtn()
 	{
 		AudioController.PlayBtn("system_tongyongdj");
-		Application.Quit();
+		AppGame.Instance.RequestExitGame();
 	}
 
 	private void OnCaoZuoMoShiBtn()

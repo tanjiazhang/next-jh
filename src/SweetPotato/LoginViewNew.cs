@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Cinemachine;
 using DG.Tweening;
@@ -59,6 +60,7 @@ public class LoginViewNew : Form
 	public List<RectTransform> buttons = new List<RectTransform>();
 
 	private Dictionary<RectTransform, Vector2> buttonsOriginPos = new Dictionary<RectTransform, Vector2>();
+	private RectTransform m_ContinueButton;
 
 	private CanvasGroup denglu1CG;
 
@@ -235,6 +237,7 @@ public class LoginViewNew : Form
 				sfx.SetActivate(active: false);
 			};
 		}
+		SetupContinueGameButton();
 		StartCoroutine(WaitLoadingFinish());
 		AppGame.Instance.m_LockCameraView = false;
 		WorldManager.Instance.ShowOrHideCursor(show: true, checkCameraLock: false);
@@ -439,6 +442,152 @@ public class LoginViewNew : Form
 		}
 	}
 
+	private void SetupContinueGameButton()
+	{
+		if (buttons.Count < 2 || buttons[0] == null || buttons[1] == null)
+		{
+			return;
+		}
+		string autoSlot = GameSaving.GetAutoSlotPath();
+		if (!File.Exists(autoSlot) || !File.Exists(autoSlot + ".json"))
+		{
+			return;
+		}
+		RectTransform continueBtn = (buttons.Count > 9 && buttons[9] != null && buttons[9].parent == buttons[0].parent) ? buttons[9] : null;
+		if (continueBtn == null)
+		{
+			continueBtn = UnityEngine.Object.Instantiate(buttons[0], buttons[0].parent);
+			continueBtn.name = "ContinueGameButton";
+			buttons.Add(continueBtn);
+			buttonsOriginPos[continueBtn] = continueBtn.anchoredPosition;
+		}
+		m_ContinueButton = continueBtn;
+		Vector2 step = buttonsOriginPos[buttons[0]] - buttonsOriginPos[buttons[1]];
+		if (Mathf.Abs(step.y) < 1f)
+		{
+			return;
+		}
+		Vector2 top = buttonsOriginPos[buttons[0]];
+		foreach (RectTransform button in buttons)
+		{
+			if (button == null || button == continueBtn)
+			{
+				continue;
+			}
+			if (buttonsOriginPos.ContainsKey(button))
+			{
+				buttonsOriginPos[button] -= step;
+			}
+			button.anchoredPosition -= step;
+		}
+		continueBtn.SetActivate(true);
+		continueBtn.anchoredPosition = top;
+		buttonsOriginPos[continueBtn] = continueBtn.anchoredPosition;
+		SetContinueButtonText(continueBtn.FindChildCustom<TextMeshProUGUI>("btnname"));
+		Image unselect = continueBtn.FindChildCustom<Image>("unselect");
+		if (unselect != null)
+		{
+			SetContinueButtonText(unselect.transform.FindChildCustom<TextMeshProUGUI>());
+		}
+		Image select = continueBtn.FindChildCustom<Image>("select");
+		if (select != null)
+		{
+			SetContinueButtonText(select.transform.FindChildCustom<TextMeshProUGUI>());
+		}
+		PointerInOutClickComponnet com = continueBtn.GetComponent<PointerInOutClickComponnet>();
+		if (com != null)
+		{
+			com.On_MouseClick = delegate { OnContinueGameClick(); };
+		}
+		Image hoverImage = continueBtn.FindChildCustom<Image>("Image");
+		Image hoverUnselect = continueBtn.FindChildCustom<Image>("unselect");
+		Image hoverSelect = continueBtn.FindChildCustom<Image>("select");
+		Transform hoverSfx = (hoverImage != null && hoverImage.transform.childCount > 0) ? hoverImage.transform.GetChild(0) : null;
+		TextMeshProUGUI hoverName = continueBtn.FindChildCustom<TextMeshProUGUI>("btnname");
+		float hoverFontSize = (hoverName != null) ? hoverName.fontSize : 40f;
+		if (com != null && hoverImage != null)
+		{
+			com.On_MouseIn = delegate
+			{
+				AudioController.PlayBtn("system_tongyongdj");
+				if (hoverName != null)
+				{
+					hoverName.fontSize = 50f;
+				}
+				hoverImage.color = new Color(1f, 1f, 1f, 1f);
+				if (hoverUnselect != null)
+				{
+					hoverUnselect.SetActivate(active: false);
+				}
+				if (hoverSelect != null)
+				{
+					hoverSelect.SetActivate(active: true);
+				}
+				if (hoverSfx != null)
+				{
+					hoverSfx.SetActivate(active: true);
+					ParticleSystemRenderer[] renderers = hoverSfx.transform.GetComponentsInChildren<ParticleSystemRenderer>();
+					if (renderers != null)
+					{
+						for (int i = 0; i < renderers.Length; i++)
+						{
+							renderers[i].sortingOrder = base.Depth + 1;
+						}
+					}
+				}
+			};
+			com.On_MouseOut = delegate
+			{
+				if (hoverName != null)
+				{
+					hoverName.fontSize = hoverFontSize;
+				}
+				hoverImage.color = new Color(1f, 1f, 1f, 0f);
+				if (hoverUnselect != null)
+				{
+					hoverUnselect.SetActivate(active: true);
+				}
+				if (hoverSelect != null)
+				{
+					hoverSelect.SetActivate(active: false);
+				}
+				if (hoverSfx != null)
+				{
+					hoverSfx.SetActivate(active: false);
+				}
+			};
+		}
+	}
+
+	private void SetContinueButtonText(TextMeshProUGUI label)
+	{
+		if (label == null)
+		{
+			return;
+		}
+		global::LocalText localText = label.GetComponent<global::LocalText>();
+		if (localText != null)
+		{
+			localText.enabled = false;
+		}
+		label.text = "继续游戏";
+	}
+
+	private void OnContinueGameClick()
+	{
+		string path = GameSaving.GetAutoSlotPath();
+		if (!File.Exists(path) || !File.Exists(path + ".json"))
+		{
+			return;
+		}
+		AudioController.PlayBtn("system_jiudehuiyi");
+		m_IsLoadClecked = true;
+		CommonTipView.Instance.ShowOrHideMusicToggle(show: false);
+		CommonTipView.Instance.SwitchMusicToggle(isJingjianghu: false);
+		FileView.OnCreateRoleEvent?.Invoke();
+		GameSaving.Instance.Load(path, null);
+	}
+
 	private void OnButtonClick(int index, RectTransform rect)
 	{
 		m_IsLoadClecked = false;
@@ -476,7 +625,7 @@ public class LoginViewNew : Form
 			break;
 		case 5:
 			AudioController.PlayBtn("system_yintuijianghu");
-			Application.Quit();
+			AppGame.Instance.RequestExitGame();
 			break;
 		case 9:
 			AudioController.PlayBtn("system_tongyongdj");
@@ -728,11 +877,19 @@ public class LoginViewNew : Form
 		{
 			foreach (RectTransform button in buttons)
 			{
+				if (button == m_ContinueButton)
+				{
+					continue;
+				}
 				button.anchoredPosition = buttonsOriginPos[button] + Vector2.left * 1000f;
 			}
 			yield return new WaitForSeconds(0.8f);
 			foreach (RectTransform button2 in buttons)
 			{
+				if (button2 == m_ContinueButton)
+				{
+					continue;
+				}
 				button2.DOAnchorPos(buttonsOriginPos[button2], 0.3f);
 				yield return new WaitForSeconds(0.1f);
 			}

@@ -1630,6 +1630,10 @@ public class FileView : Form
 		{
 			CommonTipView.Instance.ItemUseResultPop.ShowPop(LocalString.banmanelop);
 		}
+		else if (fileItemSlot.slotIndex == GameSaving.AutoSlotIndex && !AppGame.Instance.m_MobileTest)
+		{
+			CommonTipView.Instance.ItemUseResultPop.ShowPop(ComString.autoslotreserved);
+		}
 		else
 		{
 			if (m_bShowAutoSavingFile)

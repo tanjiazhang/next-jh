@@ -938,7 +938,7 @@ public class MainViewSettings : SelectablePanelHolder
 	{
 		MessageBox.Instance.Show(LocalString.exitgame, delegate
 		{
-			Application.Quit();
+			AppGame.Instance.RequestExitGame();
 		}, confirmBtnOnly: false, LocalString.ok, LocalString.cancel, delegate
 		{
 		});

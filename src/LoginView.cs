@@ -92,7 +92,7 @@ public class LoginView : Form
 
 	public void OnButtonClick_4()
 	{
-		Application.Quit();
+		AppGame.Instance.RequestExitGame();
 	}
 
 	public bool CheckLogin(Action action)

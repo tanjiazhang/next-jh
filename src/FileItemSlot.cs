@@ -167,6 +167,11 @@ public class FileItemSlot : UIItemSlot
 
 	public void ClickDelete()
 	{
+		if (slotIndex == GameSaving.AutoSlotIndex && !AppGame.Instance.m_MobileTest)
+		{
+			CommonTipView.Instance.ItemUseResultPop.ShowPop(ComString.autoslotreserved);
+			return;
+		}
 		string path = GameSaving.GetSavePath() + GameSaving.savefilename + slotIndex;
 		if (m_IsYun)
 		{

@@ -309,7 +309,7 @@ public class SignView : Form
 
 	public void OnClickExitGame()
 	{
-		Application.Quit();
+		AppGame.Instance.RequestExitGame();
 	}
 
 	public override FormType GetFormType()
