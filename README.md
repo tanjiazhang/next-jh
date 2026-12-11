@@ -1,5 +1,7 @@
 # 下一站江湖Ⅱ 逻辑改造工程（DLL 重编译方案）
 
+> **接手本工程请先读 `AGENTS.md`**：操作流程、决策规则、版本更新完整命令、硬禁忌、验收标准。本文件是方案原理、目录细节与实测数字的唯一真相源。
+
 本工程只负责**改造游戏逻辑 C# 并重新编译 `Assembly-CSharp.dll`**，不含任何游戏目录复制品。测试时直接用你自己的正式游戏目录，由 `tools/deploy.py` 把新 DLL 更新进去。
 
 一句话链路：`改 src/ → dotnet build → tools/deploy.py 替换正式游戏目录的 DLL → 启动游戏验证`。**改动检测由 git 基线 tag 负责**，`patches/` 只负责把改动打包成可离线重放的补丁，`baseline/` 只是冷备份。
@@ -167,10 +169,13 @@ python patches/apply_patches.py --target restore_out/v2/decompiled
 dotnet build Assembly-CSharp.csproj -c Release -t:Rebuild
 python tools/deploy.py --game-dir "<新版游戏目录>"
 
-# 6. 版本对齐后把新版设为新基线（二选一，推荐前者）
-#    a. 提交一次「纯新版源码」状态并打新 tag，随后 build_patches.py --tag <新tag>
-#    b. 或临时用物理目录：python patches/build_patches.py --baseline restore_out/v2/decompiled
+# 6. 版本对齐后把基线切到新版（两步提交模式）
+#    提交含改动的工作态 → 换成纯新版源码并提交、git tag baseline/v2
+#    → apply_patches.py --target src → build_patches.py --tag baseline/v2
+python patches/build_patches.py --tag baseline/v2
 ```
+
+**第 4/6 步的完整可执行命令（含 `src/` 装入、tag 迁移、逐步通过标准）见 `AGENTS.md` 第 5 节**，接手者直接照抄即可；本节只描述原理与判定口径。降级路径（无 git 环境 / 临时验证）：`python patches/build_patches.py --baseline restore_out/v2/decompiled`。
 
 `CONFLICT` 处理：打开提示的 `.diff`，把自定义 hunk 手工合进新版同名文件，编译验证后重跑第 6 步；这是刻意的安全行为，无法自动做三方语义合并。
 
