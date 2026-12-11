@@ -6,6 +6,21 @@
 
 一句话链路：`改 src/ → dotnet build → tools/deploy.py 替换正式游戏目录的 DLL → 启动游戏验证`。**改动检测由 git 基线 tag 负责**，`patches/` 只负责把改动打包成可离线重放的补丁，`baseline/` 只是冷备份。
 
+## 0. 差异基线速查（最重要的一条）
+
+**当前 `src/` 与提交 `9c1be13`（tag `baseline/original`，完整 SHA `9c1be130c587e9cbbbd91881c1ee681c7bed7639`）对比，就是全部差异。** 该提交里 `src/` 是纯原版反编译的 3018 个 `.cs`，tag 永不移动；**不是跟 `HEAD` 比，也不是跟 `baseline/` 目录比**（后者只是冷备份）。
+
+```
+git rev-parse baseline/original                 # 应输出 9c1be130c...
+git diff --name-only baseline/original -- src/  # 哪些文件改了（初始 7 个）
+git diff --stat baseline/original -- src/       # 差异规模
+git diff baseline/original -- src/              # 完整内容差异
+git ls-files --others --exclude-standard src/   # 补上未跟踪的新文件
+python patches/build_patches.py                 # 用同一 tag 生成可重放补丁集
+```
+
+`git diff <tag> -- src/` 比较的是 **tag 的 tree 与当前工作树**（含已提交与未提交的净差异），所以改动 commit 之后依然在差异里。`python patches/build_patches.py` 的 `DEFAULT_TAG` 就是 `baseline/original`；版本更新切到 `baseline/v2` 时用 `--tag` 指定（`AGENTS.md` 第 5 节）。也可用提交号 `9c1be13` 代替 tag，两者 `diff` 输出完全一致（已实测）。
+
 游戏为 Unity 2021.2.2f1 / Mono 后端，逻辑集中在单个 `Assembly-CSharp.dll`（原版 8,232,448 B），其余 100+ 个 DLL 是第三方库与引擎引用，只作编译引用、不反编译。
 
 ## 1. 初始状态（已实测核对）

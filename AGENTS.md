@@ -15,6 +15,8 @@ git log --oneline --decorate --all          # 必须能看到 tag baseline/origi
 git status --short                          # 应为空；非空先弄清来源再动手
 python patches/build_patches.py --help      # 确认工具可用；正式生成时去掉 --help
 ```
+**差异基线 = 提交 `9c1be13` / tag `baseline/original`**（`git rev-parse baseline/original` 应输出 `9c1be130c587e9cbbbd91881c1ee681c7bed7639`）。完整差异：`git diff --name-only baseline/original -- src/`（文件清单）、`git diff baseline/original -- src/`（内容）、`git ls-files --others --exclude-standard src/`（新增未跟踪文件）。`python patches/build_patches.py` 内部就是用这个 tag；**不是跟 `HEAD` 或 `baseline/` 目录比**。
+
 再看 `patches/manifest.json` 的 `baselineSource`（应为 `git:baseline/original`）与 `entryCount`（初始 7）。环境：`dotnet` 9.x、`python` 3.13、`git`，仓库本地 `core.autocrlf=false`，无需 Unity Editor / 联网 NuGet。
 
 ## 2. 目录职责

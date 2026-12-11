@@ -113,7 +113,7 @@ ilspycmd 产物不能原样编译，原因是反编译器信息丢失。这些�
 
 | 层 | 载体 | 职责 |
 |---|---|---|
-| 差异检测真相源 | git tag `baseline/original` 的 tree（纯原版 3018 个 `.cs`） | 回答"哪些文件改了、改动前原始字节是什么" |
+| 差异检测真相源 | git tag `baseline/original` = 提交 `9c1be13`（完整 SHA `9c1be130c587e9cbbbd91881c1ee681c7bed7639`）的 tree，内含纯原版 3018 个 `.cs` | 回答"哪些文件改了、改动前原始字节是什么" |
 | 冷备份 | `baseline/` 目录 | 最原始干净源码备份，特殊情况（git 历史损坏、核对 ilspycmd 产物）使用，**脚本不读取** |
 | 迁移真相源 | `patches/manifest.json` + `*.json` 补丁正文 | 含 `baselineSha256`、`modifiedSha256`、`modifiedText` 全文，自包含、离线可重放 |
 
