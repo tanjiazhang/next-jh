@@ -60,7 +60,6 @@ public class LoginViewNew : Form
 	public List<RectTransform> buttons = new List<RectTransform>();
 
 	private Dictionary<RectTransform, Vector2> buttonsOriginPos = new Dictionary<RectTransform, Vector2>();
-	private RectTransform m_ContinueButton;
 
 	private CanvasGroup denglu1CG;
 
@@ -461,7 +460,6 @@ public class LoginViewNew : Form
 			buttons.Add(continueBtn);
 			buttonsOriginPos[continueBtn] = continueBtn.anchoredPosition;
 		}
-		m_ContinueButton = continueBtn;
 		Vector2 step = buttonsOriginPos[buttons[0]] - buttonsOriginPos[buttons[1]];
 		if (Mathf.Abs(step.y) < 1f)
 		{
@@ -557,6 +555,8 @@ public class LoginViewNew : Form
 				}
 			};
 		}
+		buttons.Remove(continueBtn);
+		buttons.Insert(0, continueBtn);
 	}
 
 	private void SetContinueButtonText(TextMeshProUGUI label)
@@ -877,19 +877,11 @@ public class LoginViewNew : Form
 		{
 			foreach (RectTransform button in buttons)
 			{
-				if (button == m_ContinueButton)
-				{
-					continue;
-				}
 				button.anchoredPosition = buttonsOriginPos[button] + Vector2.left * 1000f;
 			}
 			yield return new WaitForSeconds(0.8f);
 			foreach (RectTransform button2 in buttons)
 			{
-				if (button2 == m_ContinueButton)
-				{
-					continue;
-				}
 				button2.DOAnchorPos(buttonsOriginPos[button2], 0.3f);
 				yield return new WaitForSeconds(0.1f);
 			}

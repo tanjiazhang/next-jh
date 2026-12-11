@@ -437,7 +437,7 @@ public class FileView : Form
 		FileInfo[] files = new DirectoryInfo(GameSaving.GetAutoSavePath()).GetFiles();
 		for (int num = files.Length - 1; num >= 0; num--)
 		{
-			if (files[num].Name.Contains(GameSaving.autosavefilename) && !files[num].Name.Contains("meta"))
+			if (files[num].Name.Contains(GameSaving.autosavefilename) && !files[num].Name.Contains("meta") && !files[num].Name.EndsWith("tmp"))
 			{
 				using FileStream fileStream = files[num].Open(FileMode.Open);
 				using BinaryReader binaryReader = new BinaryReader(fileStream);

@@ -1,0 +1,11 @@
+--- a/MenuView.cs
++++ b/MenuView.cs
+@@ -137,7 +137,7 @@
+ 
+ 	public void OnButtonExit()
+ 	{
+-		Application.Quit();
++		AppGame.Instance.RequestExitGame();
+ 	}
+ 
+ 	public void OnclickShowTips()

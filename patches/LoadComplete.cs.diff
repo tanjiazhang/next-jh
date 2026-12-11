@@ -1,0 +1,43 @@
+--- a/LoadComplete.cs
++++ b/LoadComplete.cs
+@@ -18,25 +18,16 @@
+ 		{
+ 			Stopwatch stopwatch = new Stopwatch();
+ 			stopwatch.Restart();
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("LoadSceneComplete InitEntity end cost {0} ms", stopwatch.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("LoadSceneComplete InitEntity end cost {0} ms", stopwatch.ElapsedMilliseconds);
+ 			TestManagedHeap.printMemory();
+ 			AchievementTrigger.InitAchievementMap();
+ 			stopwatch.Restart();
+ 			WorldManager.Instance.LoadSceneComplete(isFromLogin: true);
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms", stopwatch.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms", stopwatch.ElapsedMilliseconds);
+ 			stopwatch.Restart();
+ 			LoadingLoginScene();
+ 			AppGame.Instance.SetAntiAliasingFxaa(GameSaving.Instance.fxaa);
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("LoadSceneComplete LoadingLoginScene cost {0} ms", stopwatch.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("LoadSceneComplete LoadingLoginScene cost {0} ms", stopwatch.ElapsedMilliseconds);
+ 		}
+ 		else
+ 		{
+@@ -44,10 +35,7 @@
+ 			SetLoginVirtulCamera(enable: false);
+ 			stopwatch2.Restart();
+ 			WorldManager.Instance.LoadSceneComplete();
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms", stopwatch2.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms", stopwatch2.ElapsedMilliseconds);
+ 			if (PlayerController.Instance != null)
+ 			{
+ 				PlayerController.Instance.m_MeshComponent.SetObjectActive(state: true);

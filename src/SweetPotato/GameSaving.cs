@@ -1668,6 +1668,16 @@ public class GameSaving
 
 	public void SaveAutoSlotAsync(FileInfoItemData fi)
 	{
+		SaveAsync(fi, GetAutoSlotPath());
+	}
+
+	public void SaveHistoryAsync(FileInfoItemData fi)
+	{
+		SaveAsync(fi, GetAutoSavePath() + fi.filename);
+	}
+
+	private void SaveAsync(FileInfoItemData fi, string path)
+	{
 		WaitForAutoSlotSave();
 		if (!IsAutoSlotSaveDone)
 		{
@@ -1690,7 +1700,6 @@ public class GameSaving
 			m_AutoSlotError = ex;
 			return;
 		}
-		string path = GetAutoSlotPath();
 		m_AutoSlotDone.Reset();
 		Thread thread = new Thread((ThreadStart)delegate
 		{
@@ -2078,6 +2087,7 @@ public class GameSaving
 		await Task.Delay(100);
 		List<Task> tasks = new List<Task>();
 		ConcurrentQueue<string> errorInfo = new ConcurrentQueue<string>();
+		ConcurrentQueue<(long, UnitEntity)> addQueue = new ConcurrentQueue<(long, UnitEntity)>();
 		if (jsonData.Keys.Contains("allentityids") && jsonData.Keys.Contains("Entitys"))
 		{
 			Stopwatch npcWatch = new Stopwatch();
@@ -2085,6 +2095,7 @@ public class GameSaving
 			WorldManager.Instance.m_EntityDirList.Clear();
 			WorldManager.Instance.GetEntityDir().Clear();
 			List<long> list3 = JsonMapper.ToObject<List<long>>(jsonData["allentityids"].ToString());
+			JsonData entitysData = jsonData["Entitys"];
 			Dictionary<long, long> npcGuidProidDic = new Dictionary<long, long>();
 			if (jsonData.Keys.Contains("npcGuidProidDic"))
 			{
@@ -2107,10 +2118,12 @@ public class GameSaving
 					{
 						try
 						{
+							string idStr = item32.ToString();
+							JsonData entityData = entitysData[idStr];
 							EntityType entityType = EntityType.P_NPC;
-							if (jsonData["Entitys"][item32.ToString()].ContainsKey("type"))
+							if (entityData.ContainsKey("type"))
 							{
-								entityType = (EntityType)(int)jsonData["Entitys"][item32.ToString()]["type"];
+								entityType = (EntityType)(int)entityData["type"];
 							}
 							switch (entityType)
 							{
@@ -2130,7 +2143,7 @@ public class GameSaving
 									case NpcPrototype.NPC_SUB_TYPE.NST_MINE:
 									{
 										MineEntity mineEntity = new MineEntity();
-										mineEntity.Load(jsonData["Entitys"][item32.ToString()]);
+										mineEntity.Load(entityData);
 										npcEntity = mineEntity;
 										int num2 = mineCount;
 										mineCount = num2 + 1;
@@ -2139,7 +2152,7 @@ public class GameSaving
 									case NpcPrototype.NPC_SUB_TYPE.NST_TREASURE_BOX:
 									{
 										TreasureEntity treasureEntity = new TreasureEntity();
-										treasureEntity.Load(jsonData["Entitys"][item32.ToString()]);
+										treasureEntity.Load(entityData);
 										npcEntity = treasureEntity;
 										int num2 = triggerCount;
 										triggerCount = num2 + 1;
@@ -2148,7 +2161,7 @@ public class GameSaving
 									case NpcPrototype.NPC_SUB_TYPE.NST_Build:
 									{
 										BuildEntity buildEntity = new BuildEntity();
-										buildEntity.Load(jsonData["Entitys"][item32.ToString()]);
+										buildEntity.Load(entityData);
 										npcEntity = buildEntity;
 										int num2 = buildCount;
 										buildCount = num2 + 1;
@@ -2157,7 +2170,7 @@ public class GameSaving
 									default:
 									{
 										npcEntity = new NpcEntity(item32, infoById);
-										npcEntity.Load(jsonData["Entitys"][item32.ToString()]);
+										npcEntity.Load(entityData);
 										int num2 = npcCount;
 										npcCount = num2 + 1;
 										break;
@@ -2165,10 +2178,7 @@ public class GameSaving
 									}
 									if (npcEntity.m_NpcPrototypeBase != null)
 									{
-										lock (WorldManager.Instance)
-										{
-											WorldManager.Instance.AddEntity(item32, npcEntity);
-										}
+										addQueue.Enqueue((item32, npcEntity));
 									}
 								}
 								break;
@@ -2177,24 +2187,18 @@ public class GameSaving
 							{
 								AreaTriggerEntity areaTriggerEntity = new AreaTriggerEntity();
 								areaTriggerEntity.InitLoad();
-								areaTriggerEntity.Load(jsonData["Entitys"][item32.ToString()]);
+								areaTriggerEntity.Load(entityData);
 								if (Areatrigger.GetInfoById(areaTriggerEntity.tempid) != null)
 								{
-									lock (WorldManager.Instance)
-									{
-										WorldManager.Instance.AddEntity(item32, areaTriggerEntity);
-									}
+									addQueue.Enqueue((item32, areaTriggerEntity));
 								}
 								break;
 							}
 							default:
 							{
 								UnitEntity unitEntity = new UnitEntity();
-								unitEntity.Load(jsonData["Entitys"][item32.ToString()]);
-								lock (WorldManager.Instance)
-								{
-									WorldManager.Instance.AddEntity(item32, unitEntity);
-								}
+								unitEntity.Load(entityData);
+								addQueue.Enqueue((item32, unitEntity));
 								break;
 							}
 							}
@@ -2212,11 +2216,12 @@ public class GameSaving
 				tasks.Add(item);
 			}
 			await Task.WhenAll(tasks);
-			WorldManager.Instance.RestoreUnitEntity();
-			if (Debuger.EnableLog)
+			foreach (var addPair in addQueue)
 			{
-				Debuger.LogFormat("Load Npc Calc Time : " + npcWatch.ElapsedMilliseconds + "ms");
+				WorldManager.Instance.AddEntity(addPair.Item1, addPair.Item2);
 			}
+			WorldManager.Instance.RestoreUnitEntity();
+			Debuger.DiagFormat("Load Npc Calc Time : " + npcWatch.ElapsedMilliseconds + "ms");
 		}
 		if (jsonData.Keys.Contains("currentDistanceIndex"))
 		{
@@ -2758,10 +2763,7 @@ public class GameSaving
 		Singleton<DataMgr>.Instance.LoadModData();
 		Singleton<MenPaiWarManager>.Instance.MainThreadCheck();
 		stopwatch.Stop();
-		if (Debuger.EnableLog)
-		{
-			Debuger.LogFormat("Load Total   Use " + stopwatch.ElapsedMilliseconds + "ms");
-		}
+		Debuger.DiagFormat("Load Total   Use " + stopwatch.ElapsedMilliseconds + "ms");
 		foreach (string item36 in errorInfo)
 		{
 			UploadFile.SendClientErrorInfo("GameSavingError: " + item36);

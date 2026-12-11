@@ -1,0 +1,10 @@
+--- a/ComString.cs
++++ b/ComString.cs
+@@ -1447,6 +1447,7 @@
+ 	public static string nodlc = "该账号没有购买对应资料片。请登录购买";
+ 
+ 	public static string banmanelop = "请勿手动操作快速存档栏位";
++	public static string autoslotreserved = "该栏位由自动存档使用，请勿手动操作";
+ 
+ 	public static string cover = "是否覆盖？";
+ 

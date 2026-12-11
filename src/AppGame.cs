@@ -595,6 +595,7 @@ public class AppGame : MonoBehaviour
 	private void Awake()
 	{
 		UnityEngine.Debug.Log("AppGame Awake");
+		Debuger.DiagFormat("AppGame Awake realtime={0}s frame={1}", Time.realtimeSinceStartup, Time.frameCount);
 		if (m_IsLenovoLegionZoneGame)
 		{
 			base.gameObject.AddComponent<LegionZoneGameSDK>();
@@ -839,15 +840,14 @@ public class AppGame : MonoBehaviour
 		stopwatch.Start();
 		base.gameObject.GetOrAddComponent<ResourceManager>();
 		ResourceManager.Instance.PreLoadAssetBundle();
+		Debuger.DiagFormat("PreLoadAssetBundle cost {0}ms", stopwatch.ElapsedMilliseconds);
 		SceneManager.sceneLoaded += LoadFinishedScene;
 		FormManager.InitPoolForm();
+		Debuger.DiagFormat("InitPoolForm cost {0}ms", stopwatch.ElapsedMilliseconds);
 		GetNewAppUrl();
 		BeginGame();
 		stopwatch.Stop();
-		if (Debuger.EnableLog)
-		{
-			Debuger.LogFormat("AppGame Start cost {0} ms", stopwatch.ElapsedMilliseconds);
-		}
+		Debuger.DiagFormat("AppGame Start cost {0} ms", stopwatch.ElapsedMilliseconds);
 	}
 
 	private static bool SceneSingle(GameObject obj)
@@ -1223,7 +1223,9 @@ public class AppGame : MonoBehaviour
 
 	public void BeginGame(bool reinitcsv = false)
 	{
+		float diagT0 = Time.realtimeSinceStartup;
 		SaveAutoSlotBeforeLeaving();
+		Debuger.DiagFormat("BeginGame SaveAutoSlot cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 		Time.timeScale = 1f;
 		if (m_bInitedGame && !reinitcsv)
 		{
@@ -1245,13 +1247,15 @@ public class AppGame : MonoBehaviour
 			}
 			base.gameObject.GetOrAddComponent<WorldManager>();
 			base.gameObject.GetOrAddComponent<RandomNpcManager>();
+			Debuger.DiagFormat("BeginGame RandomNpc cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 			base.gameObject.GetOrAddComponent<WayPointEventManager>();
 			base.gameObject.GetOrAddComponent<GrowManager>();
-			Singleton<FloydManager>.Instance.Load();
+			Debuger.DiagFormat("BeginGame Floyd cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 			base.gameObject.GetOrAddComponent<MySceneManager>();
 			base.gameObject.GetOrAddComponent<RefreshManager>();
 			base.gameObject.GetOrAddComponent<RelationShipManager>();
 			base.gameObject.GetOrAddComponent<AutomatScriptManager>();
+			Debuger.DiagFormat("BeginGame Automat cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 			_FormRoot.gameObject.GetOrAddComponent<FormManager>();
 			base.gameObject.GetOrAddComponent<TimelineManager>();
 			base.gameObject.GetOrAddComponent<VersionChangeManager>();
@@ -1261,6 +1265,7 @@ public class AppGame : MonoBehaviour
 				base.gameObject.GetOrAddComponent<NavMeshMgr>();
 			}
 		}
+		Debuger.DiagFormat("BeginGame AddManagers cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 		if (m_UseNewNewLoginTML)
 		{
 			WorldManager.Instance.m_bEnteredMap = true;
@@ -1272,6 +1277,7 @@ public class AppGame : MonoBehaviour
 		}
 		if (!mbCreateFloyd)
 		{
+			Debuger.DiagFormat("BeginGame preLoadScene cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 			if (Instance.quickTestMode > -1)
 			{
 				GameSaving.Instance.Load(GameSaving.GetSavePath() + "savefile" + Instance.quickTestMode);
@@ -1524,11 +1530,12 @@ public class AppGame : MonoBehaviour
 		{
 			Directory.CreateDirectory(GameSaving.GetAutoSavePath());
 		}
-		GameSaving.Instance.Save(fileInfoItemData, isAuto: true);
+		GameSaving.Instance.SaveHistoryAsync(fileInfoItemData);
 	}
 
 	public void DeleteOldAutoSave(bool fromFile = false)
 	{
+		GameSaving.Instance.WaitForAutoSlotSave();
 		if (!Directory.Exists(GameSaving.GetAutoSavePath()))
 		{
 			Directory.CreateDirectory(GameSaving.GetAutoSavePath());

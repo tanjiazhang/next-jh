@@ -1,0 +1,33 @@
+{
+  "source": "LoadComplete.cs",
+  "baselineSha256": "9787e15249752d7477f9b028c08a2c75c1510b26ed95bbb8beb66d7c25e12bda",
+  "modifiedSha256": "71a5f7da9ee512b53d9f7b1d4a74815b86a2a12c8f544ba413a9c60e9776ea41",
+  "isNew": false,
+  "modifiedText": "using System.Diagnostics;\r\nusing Cinemachine;\r\nusing SweetPotato;\r\nusing UnityEngine;\r\n\r\npublic class LoadComplete : MonoBehaviour\r\n{\r\n\tprivate static bool isFirstEnterGame = true;\r\n\r\n\tpublic static void LoadSceneComplete()\r\n\t{\r\n\t\tGameObject gameObject = GameObject.Find(\"GameDrawManager\");\r\n\t\tif (gameObject != null)\r\n\t\t{\r\n\t\t\tObject.DestroyImmediate(gameObject);\r\n\t\t}\r\n\t\tif (WorldManager.Instance.m_CurMapinfo.type == 3)\r\n\t\t{\r\n\t\t\tStopwatch stopwatch = new Stopwatch();\r\n\t\t\tstopwatch.Restart();\r\n\t\t\tDebuger.DiagFormat(\"LoadSceneComplete InitEntity end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t\tTestManagedHeap.printMemory();\r\n\t\t\tAchievementTrigger.InitAchievementMap();\r\n\t\t\tstopwatch.Restart();\r\n\t\t\tWorldManager.Instance.LoadSceneComplete(isFromLogin: true);\r\n\t\t\tDebuger.DiagFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t\tstopwatch.Restart();\r\n\t\t\tLoadingLoginScene();\r\n\t\t\tAppGame.Instance.SetAntiAliasingFxaa(GameSaving.Instance.fxaa);\r\n\t\t\tDebuger.DiagFormat(\"LoadSceneComplete LoadingLoginScene cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tStopwatch stopwatch2 = new Stopwatch();\r\n\t\t\tSetLoginVirtulCamera(enable: false);\r\n\t\t\tstopwatch2.Restart();\r\n\t\t\tWorldManager.Instance.LoadSceneComplete();\r\n\t\t\tDebuger.DiagFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch2.ElapsedMilliseconds);\r\n\t\t\tif (PlayerController.Instance != null)\r\n\t\t\t{\r\n\t\t\t\tPlayerController.Instance.m_MeshComponent.SetObjectActive(state: true);\r\n\t\t\t}\r\n\t\t\tLoginViewNew.HideNewGameVirtualCamera();\r\n\t\t}\r\n\t\tif (AppGame.Instance != null)\r\n\t\t{\r\n\t\t\tAppGame.Instance.PostLoadScene();\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LoadingLoginScene()\r\n\t{\r\n\t\tMainUILayer.Instance.FindOrElsePushForm(FormType.FORM_TYPE_LOGIN_NEW, \"LoginViewNew\");\r\n\t\tif (CameraControllerNew.Instance != null)\r\n\t\t{\r\n\t\t\tCameraControllerNew.Instance.enabled = false;\r\n\t\t}\r\n\t\tSetLoginVirtulCamera(enable: true);\r\n\t}\r\n\r\n\tpublic static void SetLoginVirtulCamera(bool enable)\r\n\t{\r\n\t\tif (enable)\r\n\t\t{\r\n\t\t\tCamera.main.transform.position = new Vector3(1161f, 421f, 1754f);\r\n\t\t\tGameObject gameObject = GameObject.Find(\"LoginOriginCamera\");\r\n\t\t\tif (gameObject == null)\r\n\t\t\t{\r\n\t\t\t\tgameObject = new GameObject(\"LoginOriginCamera\");\r\n\t\t\t\tgameObject.transform.position = Camera.main.transform.position;\r\n\t\t\t\tgameObject.transform.rotation = Quaternion.Euler(0f, -160f, 0f);\r\n\t\t\t}\r\n\t\t\tCinemachineVirtualCamera orAddComponent = gameObject.GetOrAddComponent<CinemachineVirtualCamera>();\r\n\t\t\tif (orAddComponent != null)\r\n\t\t\t{\r\n\t\t\t\torAddComponent.enabled = true;\r\n\t\t\t\torAddComponent.m_Lens.FieldOfView = 60f;\r\n\t\t\t}\r\n\t\t\tCinemachineBrain orAddComponent2 = Camera.main.GetOrAddComponent<CinemachineBrain>();\r\n\t\t\tif (orAddComponent2 != null)\r\n\t\t\t{\r\n\t\t\t\torAddComponent2.m_DefaultBlend.m_Time = 2f;\r\n\t\t\t\torAddComponent2.m_DefaultBlend.m_Style = CinemachineBlendDefinition.Style.EaseIn;\r\n\t\t\t}\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tGameObject gameObject2 = GameObject.Find(\"LoginOriginCamera\");\r\n\t\t\tif (gameObject2 != null)\r\n\t\t\t{\r\n\t\t\t\tgameObject2.SetActive(value: false);\r\n\t\t\t}\r\n\t\t\tCinemachineBrain orAddComponent3 = Camera.main.GetOrAddComponent<CinemachineBrain>();\r\n\t\t\tif (orAddComponent3 != null)\r\n\t\t\t{\r\n\t\t\t\torAddComponent3.m_DefaultBlend.m_Time = 0.5f;\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n}\r\n",
+  "hunks": [
+    {
+      "tag": "replace",
+      "baseLine": 21,
+      "before": "\t\t\tif (Debuger.EnableLog)\r\n\t\t\t{\r\n\t\t\t\tDebuger.LogFormat(\"LoadSceneComplete InitEntity end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t\t}\r\n",
+      "after": "\t\t\tDebuger.DiagFormat(\"LoadSceneComplete InitEntity end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n"
+    },
+    {
+      "tag": "replace",
+      "baseLine": 29,
+      "before": "\t\t\tif (Debuger.EnableLog)\r\n\t\t\t{\r\n\t\t\t\tDebuger.LogFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t\t}\r\n",
+      "after": "\t\t\tDebuger.DiagFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n"
+    },
+    {
+      "tag": "replace",
+      "baseLine": 36,
+      "before": "\t\t\tif (Debuger.EnableLog)\r\n\t\t\t{\r\n\t\t\t\tDebuger.LogFormat(\"LoadSceneComplete LoadingLoginScene cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n\t\t\t}\r\n",
+      "after": "\t\t\tDebuger.DiagFormat(\"LoadSceneComplete LoadingLoginScene cost {0} ms\", stopwatch.ElapsedMilliseconds);\r\n"
+    },
+    {
+      "tag": "replace",
+      "baseLine": 47,
+      "before": "\t\t\tif (Debuger.EnableLog)\r\n\t\t\t{\r\n\t\t\t\tDebuger.LogFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch2.ElapsedMilliseconds);\r\n\t\t\t}\r\n",
+      "after": "\t\t\tDebuger.DiagFormat(\"LoadSceneComplete WorldManager.Instance.LoadSceneComplete end cost {0} ms\", stopwatch2.ElapsedMilliseconds);\r\n"
+    }
+  ]
+}

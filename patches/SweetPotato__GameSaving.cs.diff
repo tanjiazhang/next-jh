@@ -1,0 +1,715 @@
+--- a/SweetPotato/GameSaving.cs
++++ b/SweetPotato/GameSaving.cs
+@@ -5,6 +5,7 @@
+ using System.IO;
+ using System.Linq;
+ using System.Text;
++using System.Threading;
+ using System.Threading.Tasks;
+ using Excalibur;
+ using LitJson;
+@@ -338,6 +339,11 @@
+ 	}
+ 
+ 	public static GameSaving Instance => mInstance;
++
++	private readonly object m_AutoSlotLock = new object();
++	private Thread m_AutoSlotThread;
++	private readonly ManualResetEvent m_AutoSlotDone = new ManualResetEvent(initialState: true);
++	private Exception m_AutoSlotError;
+ 
+ 	public bool IsLoadingData { get; set; }
+ 
+@@ -1376,222 +1382,9 @@
+ 			{
+ 				Stopwatch stopwatch = new Stopwatch();
+ 				stopwatch.Restart();
+-				PlayerController.Instance.Sync2Entity();
+-				using (FileStream stream = new FileStream(text, FileMode.Create, FileAccess.Write, FileShare.None))
+-				{
+-					using JsonStreamWriter writer = new JsonStreamWriter(stream, Encoding.UTF8);
+-					JsonWriter jsonWriter = new JsonWriter(writer);
+-					jsonWriter.PrettyPrint = true;
+-					JsonWriterWrap jsonWriterWrap = new JsonWriterWrap();
+-					jsonWriterWrap.jsonWriter = jsonWriter;
+-					jsonWriterWrap.WriteObjectStart();
+-					jsonWriterWrap.WriteProperty("playername", WorldManager.Instance.m_PlayerEntity.m_name);
+-					jsonWriterWrap.WriteProperty("saveTime", fi.saveTime);
+-					jsonWriterWrap.WriteProperty("gameTime", fi.gameTime);
+-					jsonWriterWrap.WriteProperty("filename", fi.filename);
+-					jsonWriterWrap.WriteProperty("posX", fi.posX);
+-					jsonWriterWrap.WriteProperty("posZ", fi.posZ);
+-					jsonWriterWrap.WriteProperty("gameVersion", Tools.gameVersion);
+-					jsonWriterWrap.WriteProperty("dbVersion", AppGame.Instance.dbVersion);
+-					jsonWriterWrap.WriteProperty("m_GameDiff", (int)m_GameDiff);
+-					jsonWriterWrap.WriteProperty("m_volumeGlobal", m_volumeGlobal);
+-					jsonWriterWrap.WriteProperty("triggerMusic", specialMapMusic);
+-					jsonWriterWrap.WriteProperty("m_DLC_version", m_DLC_version);
+-					jsonWriterWrap.WriteProperty("m_playerRoleType", (int)m_playerRoleType);
+-					jsonWriterWrap.WriteProperty("m_playerTitleId", m_playerTitleId);
+-					jsonWriterWrap.WriteProperty("m_ItemIdGenerator", Item.m_ItemIdGenerator);
+-					Dialoguelist.Save(jsonWriterWrap);
+-					SpellPrototype.Save(jsonWriterWrap);
+-					SpellEffect.Save(jsonWriterWrap);
+-					MiJiPage.Save(jsonWriterWrap);
+-					if (EntrustManager.m_CanFiniseEntrustKeys.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_CanFiniseEntrustKeys", EntrustManager.m_CanFiniseEntrustKeys);
+-					}
+-					if (EntrustManager.m_LifeSkillUseCount.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_LifeSkillUseCount", EntrustManager.m_LifeSkillUseCount);
+-					}
+-					if (EntrustManager.m_EntrustWinedNpc.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_EntrustWinedNpc", EntrustManager.m_EntrustWinedNpc);
+-					}
+-					if (EntrustManager.m_EntrustKilledNpc.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_EntrustKilledNpc", EntrustManager.m_EntrustKilledNpc);
+-					}
+-					if (WorldManager.Instance.m_DeadEntityInfoDir.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_DeadEntityInfoDir", WorldManager.Instance.m_DeadEntityInfoDir);
+-					}
+-					if (WorldManager.Instance.m_CustomSpellSfx.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_CustomSpellSfx", WorldManager.Instance.m_CustomSpellSfx);
+-					}
+-					if (WorldManager.Instance.m_CustomWeaponSfx.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_CustomWeaponSfx", WorldManager.Instance.m_CustomWeaponSfx);
+-					}
+-					if (WorldManager.Instance.m_CustomQingGongAnim.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_CustomQingGongAnim", WorldManager.Instance.m_CustomQingGongAnim.Values.ToList());
+-					}
+-					if (ItemStorage.m_itemRandomCreateCount.Count > 0)
+-					{
+-						jsonWriterWrap.WritePropertyJson("m_itemRandomCreateCount", ItemStorage.m_itemRandomCreateCount);
+-					}
+-					jsonWriterWrap.WriteProperty("SHCS", WorldManager.Instance.m_SceneHourChangeStarted);
+-					jsonWriterWrap.WriteProperty("characterLine", WorldManager.Instance.m_CharacterLine);
+-					jsonWriterWrap.WriteProperty("CurGameType", (int)AppGame.Instance.CurGameType);
+-					jsonWriterWrap.WriteProperty("xiaonejianghu", AppGame.Instance.IsXiaNeJianHu);
+-					jsonWriterWrap.WriteProperty("zhenshijianghu", AppGame.Instance.IsZhenShiJiangHu);
+-					jsonWriterWrap.WriteProperty("m_CurrentDiffWin", WorldManager.Instance.m_CurrentDiffWin);
+-					JsonWriterWrap jsonWriterWrap2 = jsonWriterWrap.NewJsonData("playerentity");
+-					jsonWriterWrap2.WriteObjectStart();
+-					JsonWriterWrap jsonWriterWrap3 = jsonWriterWrap2.NewJsonData(WorldManager.Instance.m_PlayerEntity.guid.ToString());
+-					jsonWriterWrap3.WriteObjectStart();
+-					WorldManager.Instance.m_PlayerEntity.Save(jsonWriterWrap3);
+-					jsonWriterWrap3.WriteEndObject();
+-					jsonWriterWrap2.WriteEndObject();
+-					if (Debuger.EnableLog)
+-					{
+-						Debuger.LogFormat($"Save playerentity Cost {stopwatch.ElapsedMilliseconds} ms");
+-					}
+-					List<long> list = new List<long>();
+-					Dictionary<long, long> dictionary = new Dictionary<long, long>();
+-					JsonWriterWrap jsonWriterWrap4 = jsonWriterWrap.NewJsonData("Entitys");
+-					jsonWriterWrap4.WriteObjectStart();
+-					foreach (KeyValuePair<long, UnitEntity> item in WorldManager.Instance.GetEntityDir())
+-					{
+-						try
+-						{
+-							NpcEntity npcEntity = item.Value as NpcEntity;
+-							if (item.Value.IsNeedSave())
+-							{
+-								JsonWriterWrap jsonWriterWrap5 = jsonWriterWrap4.NewJsonData(item.Value.guid.ToString());
+-								jsonWriterWrap5.WriteObjectStart();
+-								UnitEntity value = item.Value;
+-								if (npcEntity != null && npcEntity.m_UnitController != null)
+-								{
+-									npcEntity.m_UnitController.Sync();
+-								}
+-								value.Save(jsonWriterWrap5);
+-								jsonWriterWrap5.WriteEndObject();
+-								list.Add(item.Value.guid);
+-							}
+-							if (npcEntity != null && item.Key != npcEntity.protoGuid && npcEntity.protoGuid != 0L)
+-							{
+-								dictionary.Add(item.Key, npcEntity.protoGuid);
+-							}
+-						}
+-						catch (Exception ex)
+-						{
+-							if (Debuger.EnableLog)
+-							{
+-								Debuger.LogErrorFormat("entity {0} save error", item.Key);
+-							}
+-							if (Debuger.EnableLog)
+-							{
+-								Debuger.LogErrorFormat(ex.StackTrace);
+-							}
+-							throw ex;
+-						}
+-					}
+-					jsonWriterWrap4.WriteEndObject();
+-					jsonWriterWrap.WritePropertyJson("allentityids", list);
+-					jsonWriterWrap.WritePropertyJson("npcGuidProidDic", dictionary);
+-					if (Debuger.EnableLog)
+-					{
+-						Debuger.LogFormat($"Save saveEntitys Cost {stopwatch.ElapsedMilliseconds} ms");
+-					}
+-					jsonWriterWrap.WriteProperty("currentDistanceIndex", MainView.instance.currentInteractSelectIndex);
+-					Singleton<ShopStoreSystem>.Instance.Save(jsonWriterWrap);
+-					Singleton<ArtistrySystem>.Instance.Save(jsonWriterWrap);
+-					RelationShipManager.Instance.Save(jsonWriterWrap);
+-					Singleton<NpcBubbleChatRegulator>.Instance.Save(jsonWriterWrap);
+-					TeamManager.Instance.Save(jsonWriterWrap);
+-					RefreshManager.Instance.Save(jsonWriterWrap);
+-					RandomNpcManager.Instance.Save(jsonWriterWrap);
+-					ConditionPrototype.Save(jsonWriterWrap);
+-					MonoSingleton<ShotcutExecuter>.Instance.Save(jsonWriterWrap);
+-					Singleton<SystemState>.Instance.Save(jsonWriterWrap);
+-					Singleton<SectSystem>.Instance.Save(jsonWriterWrap);
+-					Singleton<MapAreaEventManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<XuanShangManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<VirtualEventManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<BuYeJingManager>.Instance.Save(jsonWriterWrap);
+-					GrowManager.Instance.Save(jsonWriterWrap);
+-					Singleton<EntrustGlobalManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<XiaYunLuManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<ShangChengManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<FuBenManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<MenPaiManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<MenPaiZhongMenDaBiManager>.Instance?.Save(jsonWriterWrap);
+-					Singleton<MenPaiWarManager>.Instance?.Save(jsonWriterWrap);
+-					XunWenManager.Instance.Save(jsonWriterWrap);
+-					Singleton<WordEntryGlobalManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<JailManager>.Instance.Save(jsonWriterWrap);
+-					Singleton<QingLouManager>.Instance?.Save(jsonWriterWrap);
+-					Singleton<NpcConditionalDialogueManager>.Instance?.Save(jsonWriterWrap);
+-					Singleton<GameManualManager>.Instance?.Save(jsonWriterWrap);
+-					if (Debuger.EnableLog)
+-					{
+-						Debuger.LogFormat($"Save Managers Cost {stopwatch.ElapsedMilliseconds} ms");
+-					}
+-					jsonWriterWrap.WriteEndObject();
+-				}
+-				string text2 = path + ".json";
+-				if (File.Exists(text2))
+-				{
+-					File.Delete(text2);
+-				}
+-				File.Move(text, text2);
+-				string playerName = WorldManager.Instance.m_PlayerEntity.m_name;
+-				string gameVersion = Tools.gameVersion.ToString();
+-				QuestLog doingQuestLogByRootId = WorldManager.Instance.m_PlayerEntity.m_Quest.GetDoingQuestLogByRootId(WorldManager.Instance.m_PlayerEntity.m_Quest.LockMainQuestRootId);
+-				long num = 0L;
+-				num = doingQuestLogByRootId?.m_questPro.Id ?? ((WorldManager.Instance.m_PlayerEntity.m_Quest.m_WaitAutoAcceptQuestIds.Count <= 0) ? 0 : (QuestPrototype.GetInfoById(WorldManager.Instance.m_PlayerEntity.m_Quest.m_WaitAutoAcceptQuestIds[0])?.Id ?? 0));
+-				fi.maintaskName = num.ToString();
+-				fi.modelId = WorldManager.Instance.m_PlayerEntity.modelClothesId;
+-				fi.gameType = AppGame.Instance.CurGameType;
+-				Action obj = delegate
+-				{
+-					if (File.Exists(path))
+-					{
+-						File.Delete(path);
+-					}
+-					using FileStream fileStream = new FileStream(path, FileMode.Create);
+-					using BinaryWriter binaryWriter = new BinaryWriter(fileStream);
+-					if (fileStream != null)
+-					{
+-						binaryWriter.Write(playerName);
+-						binaryWriter.Write(fi.saveTime);
+-						binaryWriter.Write(fi.gameTime.ToString());
+-						binaryWriter.Write(fi.posX.ToString());
+-						binaryWriter.Write(fi.posZ.ToString());
+-						binaryWriter.Write(fi.filename);
+-						binaryWriter.Write(gameVersion);
+-						int gameDiff = (int)m_GameDiff;
+-						binaryWriter.Write(gameDiff.ToString());
+-						binaryWriter.Write(fi.modelId.ToString());
+-						binaryWriter.Write(fi.maintaskName);
+-						if (Tools.gameVersion >= 77)
+-						{
+-							gameDiff = (int)fi.gameType;
+-							binaryWriter.Write(gameDiff.ToString());
+-						}
+-						binaryWriter.Flush();
+-						fileStream.Flush();
+-						binaryWriter.Close();
+-						fileStream.Close();
+-					}
+-				};
+-				if (Debuger.EnableLog)
+-				{
+-					Debuger.LogFormat($"Save CollectData Cost {stopwatch.ElapsedMilliseconds} ms");
+-				}
+-				stopwatch.Restart();
+-				obj();
++				byte[] jsonBytes = BuildSaveJsonBytes(fi, stopwatch);
++				byte[] metaBytes = BuildSaveMetaBytes(fi, stopwatch);
++				WriteSaveFilesSync(path, text, jsonBytes, metaBytes);
+ 				if (Debuger.EnableLog)
+ 				{
+ 					Debuger.LogFormat($"Save WriteFile Cost {stopwatch.ElapsedMilliseconds} ms");
+@@ -1621,7 +1414,328 @@
+ 				}
+ 			}
+ 		}
+-		GC.Collect();
++	}
++
++	private byte[] BuildSaveJsonBytes(FileInfoItemData fi, Stopwatch stopwatch)
++	{
++		PlayerController.Instance.Sync2Entity();
++		using MemoryStream stream = new MemoryStream();
++		using (JsonStreamWriter writer = new JsonStreamWriter(stream, Encoding.UTF8))
++		{
++			JsonWriter jsonWriter = new JsonWriter(writer);
++			jsonWriter.PrettyPrint = true;
++			JsonWriterWrap jsonWriterWrap = new JsonWriterWrap();
++			jsonWriterWrap.jsonWriter = jsonWriter;
++			jsonWriterWrap.WriteObjectStart();
++			jsonWriterWrap.WriteProperty("playername", WorldManager.Instance.m_PlayerEntity.m_name);
++			jsonWriterWrap.WriteProperty("saveTime", fi.saveTime);
++			jsonWriterWrap.WriteProperty("gameTime", fi.gameTime);
++			jsonWriterWrap.WriteProperty("filename", fi.filename);
++			jsonWriterWrap.WriteProperty("posX", fi.posX);
++			jsonWriterWrap.WriteProperty("posZ", fi.posZ);
++			jsonWriterWrap.WriteProperty("gameVersion", Tools.gameVersion);
++			jsonWriterWrap.WriteProperty("dbVersion", AppGame.Instance.dbVersion);
++			jsonWriterWrap.WriteProperty("m_GameDiff", (int)m_GameDiff);
++			jsonWriterWrap.WriteProperty("m_volumeGlobal", m_volumeGlobal);
++			jsonWriterWrap.WriteProperty("triggerMusic", specialMapMusic);
++			jsonWriterWrap.WriteProperty("m_DLC_version", m_DLC_version);
++			jsonWriterWrap.WriteProperty("m_playerRoleType", (int)m_playerRoleType);
++			jsonWriterWrap.WriteProperty("m_playerTitleId", m_playerTitleId);
++			jsonWriterWrap.WriteProperty("m_ItemIdGenerator", Item.m_ItemIdGenerator);
++			Dialoguelist.Save(jsonWriterWrap);
++			SpellPrototype.Save(jsonWriterWrap);
++			SpellEffect.Save(jsonWriterWrap);
++			MiJiPage.Save(jsonWriterWrap);
++			if (EntrustManager.m_CanFiniseEntrustKeys.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_CanFiniseEntrustKeys", EntrustManager.m_CanFiniseEntrustKeys);
++			}
++			if (EntrustManager.m_LifeSkillUseCount.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_LifeSkillUseCount", EntrustManager.m_LifeSkillUseCount);
++			}
++			if (EntrustManager.m_EntrustWinedNpc.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_EntrustWinedNpc", EntrustManager.m_EntrustWinedNpc);
++			}
++			if (EntrustManager.m_EntrustKilledNpc.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_EntrustKilledNpc", EntrustManager.m_EntrustKilledNpc);
++			}
++			if (WorldManager.Instance.m_DeadEntityInfoDir.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_DeadEntityInfoDir", WorldManager.Instance.m_DeadEntityInfoDir);
++			}
++			if (WorldManager.Instance.m_CustomSpellSfx.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_CustomSpellSfx", WorldManager.Instance.m_CustomSpellSfx);
++			}
++			if (WorldManager.Instance.m_CustomWeaponSfx.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_CustomWeaponSfx", WorldManager.Instance.m_CustomWeaponSfx);
++			}
++			if (WorldManager.Instance.m_CustomQingGongAnim.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_CustomQingGongAnim", WorldManager.Instance.m_CustomQingGongAnim.Values.ToList());
++			}
++			if (ItemStorage.m_itemRandomCreateCount.Count > 0)
++			{
++				jsonWriterWrap.WritePropertyJson("m_itemRandomCreateCount", ItemStorage.m_itemRandomCreateCount);
++			}
++			jsonWriterWrap.WriteProperty("SHCS", WorldManager.Instance.m_SceneHourChangeStarted);
++			jsonWriterWrap.WriteProperty("characterLine", WorldManager.Instance.m_CharacterLine);
++			jsonWriterWrap.WriteProperty("CurGameType", (int)AppGame.Instance.CurGameType);
++			jsonWriterWrap.WriteProperty("xiaonejianghu", AppGame.Instance.IsXiaNeJianHu);
++			jsonWriterWrap.WriteProperty("zhenshijianghu", AppGame.Instance.IsZhenShiJiangHu);
++			jsonWriterWrap.WriteProperty("m_CurrentDiffWin", WorldManager.Instance.m_CurrentDiffWin);
++			JsonWriterWrap jsonWriterWrap2 = jsonWriterWrap.NewJsonData("playerentity");
++			jsonWriterWrap2.WriteObjectStart();
++			JsonWriterWrap jsonWriterWrap3 = jsonWriterWrap2.NewJsonData(WorldManager.Instance.m_PlayerEntity.guid.ToString());
++			jsonWriterWrap3.WriteObjectStart();
++			WorldManager.Instance.m_PlayerEntity.Save(jsonWriterWrap3);
++			jsonWriterWrap3.WriteEndObject();
++			jsonWriterWrap2.WriteEndObject();
++			if (Debuger.EnableLog)
++			{
++				Debuger.LogFormat($"Save playerentity Cost {stopwatch.ElapsedMilliseconds} ms");
++			}
++			List<long> list = new List<long>();
++			Dictionary<long, long> dictionary = new Dictionary<long, long>();
++			JsonWriterWrap jsonWriterWrap4 = jsonWriterWrap.NewJsonData("Entitys");
++			jsonWriterWrap4.WriteObjectStart();
++			foreach (KeyValuePair<long, UnitEntity> item in WorldManager.Instance.GetEntityDir())
++			{
++				try
++				{
++					NpcEntity npcEntity = item.Value as NpcEntity;
++					if (item.Value.IsNeedSave())
++					{
++						JsonWriterWrap jsonWriterWrap5 = jsonWriterWrap4.NewJsonData(item.Value.guid.ToString());
++						jsonWriterWrap5.WriteObjectStart();
++						UnitEntity value = item.Value;
++						if (npcEntity != null && npcEntity.m_UnitController != null)
++						{
++							npcEntity.m_UnitController.Sync();
++						}
++						value.Save(jsonWriterWrap5);
++						jsonWriterWrap5.WriteEndObject();
++						list.Add(item.Value.guid);
++					}
++					if (npcEntity != null && item.Key != npcEntity.protoGuid && npcEntity.protoGuid != 0L)
++					{
++						dictionary.Add(item.Key, npcEntity.protoGuid);
++					}
++				}
++				catch (Exception ex)
++				{
++					if (Debuger.EnableLog)
++					{
++						Debuger.LogErrorFormat("entity {0} save error", item.Key);
++					}
++					if (Debuger.EnableLog)
++					{
++						Debuger.LogErrorFormat(ex.StackTrace);
++					}
++					throw ex;
++				}
++			}
++			jsonWriterWrap4.WriteEndObject();
++			jsonWriterWrap.WritePropertyJson("allentityids", list);
++			jsonWriterWrap.WritePropertyJson("npcGuidProidDic", dictionary);
++			if (Debuger.EnableLog)
++			{
++				Debuger.LogFormat($"Save saveEntitys Cost {stopwatch.ElapsedMilliseconds} ms");
++			}
++			jsonWriterWrap.WriteProperty("currentDistanceIndex", MainView.instance.currentInteractSelectIndex);
++			Singleton<ShopStoreSystem>.Instance.Save(jsonWriterWrap);
++			Singleton<ArtistrySystem>.Instance.Save(jsonWriterWrap);
++			RelationShipManager.Instance.Save(jsonWriterWrap);
++			Singleton<NpcBubbleChatRegulator>.Instance.Save(jsonWriterWrap);
++			TeamManager.Instance.Save(jsonWriterWrap);
++			RefreshManager.Instance.Save(jsonWriterWrap);
++			RandomNpcManager.Instance.Save(jsonWriterWrap);
++			ConditionPrototype.Save(jsonWriterWrap);
++			MonoSingleton<ShotcutExecuter>.Instance.Save(jsonWriterWrap);
++			Singleton<SystemState>.Instance.Save(jsonWriterWrap);
++			Singleton<SectSystem>.Instance.Save(jsonWriterWrap);
++			Singleton<MapAreaEventManager>.Instance.Save(jsonWriterWrap);
++			Singleton<XuanShangManager>.Instance.Save(jsonWriterWrap);
++			Singleton<VirtualEventManager>.Instance.Save(jsonWriterWrap);
++			Singleton<BuYeJingManager>.Instance.Save(jsonWriterWrap);
++			GrowManager.Instance.Save(jsonWriterWrap);
++			Singleton<EntrustGlobalManager>.Instance.Save(jsonWriterWrap);
++			Singleton<XiaYunLuManager>.Instance.Save(jsonWriterWrap);
++			Singleton<ShangChengManager>.Instance.Save(jsonWriterWrap);
++			Singleton<FuBenManager>.Instance.Save(jsonWriterWrap);
++			Singleton<MenPaiManager>.Instance.Save(jsonWriterWrap);
++			Singleton<MenPaiZhongMenDaBiManager>.Instance?.Save(jsonWriterWrap);
++			Singleton<MenPaiWarManager>.Instance?.Save(jsonWriterWrap);
++			XunWenManager.Instance.Save(jsonWriterWrap);
++			Singleton<WordEntryGlobalManager>.Instance.Save(jsonWriterWrap);
++			Singleton<JailManager>.Instance.Save(jsonWriterWrap);
++			Singleton<QingLouManager>.Instance?.Save(jsonWriterWrap);
++			Singleton<NpcConditionalDialogueManager>.Instance?.Save(jsonWriterWrap);
++			Singleton<GameManualManager>.Instance?.Save(jsonWriterWrap);
++			if (Debuger.EnableLog)
++			{
++				Debuger.LogFormat($"Save Managers Cost {stopwatch.ElapsedMilliseconds} ms");
++			}
++			jsonWriterWrap.WriteEndObject();
++		}
++		return stream.ToArray();
++	}
++
++	private byte[] BuildSaveMetaBytes(FileInfoItemData fi, Stopwatch stopwatch)
++	{
++		string playerName = WorldManager.Instance.m_PlayerEntity.m_name;
++		string gameVersion = Tools.gameVersion.ToString();
++		QuestLog doingQuestLogByRootId = WorldManager.Instance.m_PlayerEntity.m_Quest.GetDoingQuestLogByRootId(WorldManager.Instance.m_PlayerEntity.m_Quest.LockMainQuestRootId);
++		long num = 0L;
++		num = doingQuestLogByRootId?.m_questPro.Id ?? ((WorldManager.Instance.m_PlayerEntity.m_Quest.m_WaitAutoAcceptQuestIds.Count <= 0) ? 0 : (QuestPrototype.GetInfoById(WorldManager.Instance.m_PlayerEntity.m_Quest.m_WaitAutoAcceptQuestIds[0])?.Id ?? 0));
++		fi.maintaskName = num.ToString();
++		fi.modelId = WorldManager.Instance.m_PlayerEntity.modelClothesId;
++		fi.gameType = AppGame.Instance.CurGameType;
++		if (Debuger.EnableLog)
++		{
++			Debuger.LogFormat($"Save CollectData Cost {stopwatch.ElapsedMilliseconds} ms");
++		}
++		stopwatch.Restart();
++		using MemoryStream stream = new MemoryStream();
++		using (BinaryWriter binaryWriter = new BinaryWriter(stream))
++		{
++			binaryWriter.Write(playerName);
++			binaryWriter.Write(fi.saveTime);
++			binaryWriter.Write(fi.gameTime.ToString());
++			binaryWriter.Write(fi.posX.ToString());
++			binaryWriter.Write(fi.posZ.ToString());
++			binaryWriter.Write(fi.filename);
++			binaryWriter.Write(gameVersion);
++			int gameDiff = (int)m_GameDiff;
++			binaryWriter.Write(gameDiff.ToString());
++			binaryWriter.Write(fi.modelId.ToString());
++			binaryWriter.Write(fi.maintaskName);
++			if (Tools.gameVersion >= 77)
++			{
++				gameDiff = (int)fi.gameType;
++				binaryWriter.Write(gameDiff.ToString());
++			}
++			binaryWriter.Flush();
++		}
++		return stream.ToArray();
++	}
++
++	private static void WriteSaveFilesSync(string path, string tmpJsonPath, byte[] jsonBytes, byte[] metaBytes)
++	{
++		File.WriteAllBytes(tmpJsonPath, jsonBytes);
++		string text2 = path + ".json";
++		if (File.Exists(text2))
++		{
++			File.Delete(text2);
++		}
++		File.Move(tmpJsonPath, text2);
++		if (File.Exists(path))
++		{
++			File.Delete(path);
++		}
++		File.WriteAllBytes(path, metaBytes);
++	}
++
++	public const string AutoSlotFileName = "savefile7";
++
++	public const int AutoSlotIndex = 7;
++
++	public static string GetAutoSlotPath()
++	{
++		return GetSavePath() + AutoSlotFileName;
++	}
++
++	public bool IsAutoSlotSaveDone => m_AutoSlotDone.WaitOne(0);
++
++	public Exception AutoSlotError => m_AutoSlotError;
++
++	public void WaitForAutoSlotSave(int timeoutMs = 15000)
++	{
++		Thread thread;
++		lock (m_AutoSlotLock)
++		{
++			thread = m_AutoSlotThread;
++		}
++		if (thread != null && thread.IsAlive)
++		{
++			thread.Join(timeoutMs);
++		}
++	}
++
++	public void SaveAutoSlotAsync(FileInfoItemData fi)
++	{
++		SaveAsync(fi, GetAutoSlotPath());
++	}
++
++	public void SaveHistoryAsync(FileInfoItemData fi)
++	{
++		SaveAsync(fi, GetAutoSavePath() + fi.filename);
++	}
++
++	private void SaveAsync(FileInfoItemData fi, string path)
++	{
++		WaitForAutoSlotSave();
++		if (!IsAutoSlotSaveDone)
++		{
++			return;
++		}
++		byte[] jsonBytes;
++		byte[] metaBytes;
++		try
++		{
++			using (Maker.Auto())
++			{
++				Stopwatch stopwatch = new Stopwatch();
++				stopwatch.Restart();
++				jsonBytes = BuildSaveJsonBytes(fi, stopwatch);
++				metaBytes = BuildSaveMetaBytes(fi, stopwatch);
++			}
++		}
++		catch (Exception ex)
++		{
++			m_AutoSlotError = ex;
++			return;
++		}
++		m_AutoSlotDone.Reset();
++		Thread thread = new Thread((ThreadStart)delegate
++		{
++			try
++			{
++				WriteAtomic(path + ".json", jsonBytes);
++				WriteAtomic(path, metaBytes);
++				m_AutoSlotError = null;
++			}
++			catch (Exception ex2)
++			{
++				m_AutoSlotError = ex2;
++			}
++			finally
++			{
++				m_AutoSlotDone.Set();
++			}
++		});
++		thread.IsBackground = true;
++		thread.Name = "AutoSlotSave";
++		lock (m_AutoSlotLock)
++		{
++			m_AutoSlotThread = thread;
++		}
++		thread.Start();
++	}
++
++	private static void WriteAtomic(string path, byte[] bytes)
++	{
++		string text = path + ".tmp";
++		File.WriteAllBytes(text, bytes);
++		if (File.Exists(path))
++		{
++			File.Delete(path);
++		}
++		File.Move(text, path);
+ 	}
+ 
+ 	public async void Load(string path, JsonData preParseJsonData = null)
+@@ -1973,6 +2087,7 @@
+ 		await Task.Delay(100);
+ 		List<Task> tasks = new List<Task>();
+ 		ConcurrentQueue<string> errorInfo = new ConcurrentQueue<string>();
++		ConcurrentQueue<(long, UnitEntity)> addQueue = new ConcurrentQueue<(long, UnitEntity)>();
+ 		if (jsonData.Keys.Contains("allentityids") && jsonData.Keys.Contains("Entitys"))
+ 		{
+ 			Stopwatch npcWatch = new Stopwatch();
+@@ -1980,6 +2095,7 @@
+ 			WorldManager.Instance.m_EntityDirList.Clear();
+ 			WorldManager.Instance.GetEntityDir().Clear();
+ 			List<long> list3 = JsonMapper.ToObject<List<long>>(jsonData["allentityids"].ToString());
++			JsonData entitysData = jsonData["Entitys"];
+ 			Dictionary<long, long> npcGuidProidDic = new Dictionary<long, long>();
+ 			if (jsonData.Keys.Contains("npcGuidProidDic"))
+ 			{
+@@ -2002,10 +2118,12 @@
+ 					{
+ 						try
+ 						{
++							string idStr = item32.ToString();
++							JsonData entityData = entitysData[idStr];
+ 							EntityType entityType = EntityType.P_NPC;
+-							if (jsonData["Entitys"][item32.ToString()].ContainsKey("type"))
++							if (entityData.ContainsKey("type"))
+ 							{
+-								entityType = (EntityType)(int)jsonData["Entitys"][item32.ToString()]["type"];
++								entityType = (EntityType)(int)entityData["type"];
+ 							}
+ 							switch (entityType)
+ 							{
+@@ -2025,7 +2143,7 @@
+ 									case NpcPrototype.NPC_SUB_TYPE.NST_MINE:
+ 									{
+ 										MineEntity mineEntity = new MineEntity();
+-										mineEntity.Load(jsonData["Entitys"][item32.ToString()]);
++										mineEntity.Load(entityData);
+ 										npcEntity = mineEntity;
+ 										int num2 = mineCount;
+ 										mineCount = num2 + 1;
+@@ -2034,7 +2152,7 @@
+ 									case NpcPrototype.NPC_SUB_TYPE.NST_TREASURE_BOX:
+ 									{
+ 										TreasureEntity treasureEntity = new TreasureEntity();
+-										treasureEntity.Load(jsonData["Entitys"][item32.ToString()]);
++										treasureEntity.Load(entityData);
+ 										npcEntity = treasureEntity;
+ 										int num2 = triggerCount;
+ 										triggerCount = num2 + 1;
+@@ -2043,7 +2161,7 @@
+ 									case NpcPrototype.NPC_SUB_TYPE.NST_Build:
+ 									{
+ 										BuildEntity buildEntity = new BuildEntity();
+-										buildEntity.Load(jsonData["Entitys"][item32.ToString()]);
++										buildEntity.Load(entityData);
+ 										npcEntity = buildEntity;
+ 										int num2 = buildCount;
+ 										buildCount = num2 + 1;
+@@ -2052,7 +2170,7 @@
+ 									default:
+ 									{
+ 										npcEntity = new NpcEntity(item32, infoById);
+-										npcEntity.Load(jsonData["Entitys"][item32.ToString()]);
++										npcEntity.Load(entityData);
+ 										int num2 = npcCount;
+ 										npcCount = num2 + 1;
+ 										break;
+@@ -2060,10 +2178,7 @@
+ 									}
+ 									if (npcEntity.m_NpcPrototypeBase != null)
+ 									{
+-										lock (WorldManager.Instance)
+-										{
+-											WorldManager.Instance.AddEntity(item32, npcEntity);
+-										}
++										addQueue.Enqueue((item32, npcEntity));
+ 									}
+ 								}
+ 								break;
+@@ -2072,24 +2187,18 @@
+ 							{
+ 								AreaTriggerEntity areaTriggerEntity = new AreaTriggerEntity();
+ 								areaTriggerEntity.InitLoad();
+-								areaTriggerEntity.Load(jsonData["Entitys"][item32.ToString()]);
++								areaTriggerEntity.Load(entityData);
+ 								if (Areatrigger.GetInfoById(areaTriggerEntity.tempid) != null)
+ 								{
+-									lock (WorldManager.Instance)
+-									{
+-										WorldManager.Instance.AddEntity(item32, areaTriggerEntity);
+-									}
++									addQueue.Enqueue((item32, areaTriggerEntity));
+ 								}
+ 								break;
+ 							}
+ 							default:
+ 							{
+ 								UnitEntity unitEntity = new UnitEntity();
+-								unitEntity.Load(jsonData["Entitys"][item32.ToString()]);
+-								lock (WorldManager.Instance)
+-								{
+-									WorldManager.Instance.AddEntity(item32, unitEntity);
+-								}
++								unitEntity.Load(entityData);
++								addQueue.Enqueue((item32, unitEntity));
+ 								break;
+ 							}
+ 							}
+@@ -2107,11 +2216,12 @@
+ 				tasks.Add(item);
+ 			}
+ 			await Task.WhenAll(tasks);
++			foreach (var addPair in addQueue)
++			{
++				WorldManager.Instance.AddEntity(addPair.Item1, addPair.Item2);
++			}
+ 			WorldManager.Instance.RestoreUnitEntity();
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("Load Npc Calc Time : " + npcWatch.ElapsedMilliseconds + "ms");
+-			}
++			Debuger.DiagFormat("Load Npc Calc Time : " + npcWatch.ElapsedMilliseconds + "ms");
+ 		}
+ 		if (jsonData.Keys.Contains("currentDistanceIndex"))
+ 		{
+@@ -2653,10 +2763,7 @@
+ 		Singleton<DataMgr>.Instance.LoadModData();
+ 		Singleton<MenPaiWarManager>.Instance.MainThreadCheck();
+ 		stopwatch.Stop();
+-		if (Debuger.EnableLog)
+-		{
+-			Debuger.LogFormat("Load Total   Use " + stopwatch.ElapsedMilliseconds + "ms");
+-		}
++		Debuger.DiagFormat("Load Total   Use " + stopwatch.ElapsedMilliseconds + "ms");
+ 		foreach (string item36 in errorInfo)
+ 		{
+ 			UploadFile.SendClientErrorInfo("GameSavingError: " + item36);

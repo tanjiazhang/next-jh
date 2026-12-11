@@ -883,7 +883,10 @@ public class PlayerQuest
 			yield return null;
 			yield return null;
 			yield return null;
-			yield return new WaitForSeconds(3f);
+			while (!GameSaving.Instance.IsAutoSlotSaveDone)
+			{
+				yield return null;
+			}
 			blackScreenView.HideAutoSaveGb();
 			while (!blackScreenView.IsHideAutoSaveFinished())
 			{

@@ -311,9 +311,9 @@ public class ResourceManager : MonoBehaviour
 			{
 				m_LoadedBundle[assetBundleName] = acq.assetBundle;
 			}
-			m_LoadingBundle.Remove(assetBundleName);
-			loadingCount--;
 		}
+		m_LoadingBundle.Remove(assetBundleName);
+		loadingCount--;
 	}
 
 	public void LoadAssetAsync<T>(string fileName, LoadFinishedProcessor callBack) where T : UnityEngine.Object

@@ -1,0 +1,15 @@
+{
+  "source": "CustomVersion.cs",
+  "baselineSha256": "",
+  "modifiedSha256": "c0ce4a047b5a0f93829da2d7b89e64a2193bb200465e05e169b98edc4d4cc8d2",
+  "isNew": true,
+  "modifiedText": "public static class CustomVersion\r\n{\r\n\t// 每次改动必须递增，规则见 AGENTS.md 第 9 节\r\n\t// 保持纯 ASCII：IMGUI 默认字体没有中文字形\r\n\tpublic const string Text = \"Custom v0.16\";\r\n}\r\n",
+  "hunks": [
+    {
+      "tag": "insert",
+      "baseLine": 1,
+      "before": "",
+      "after": "public static class CustomVersion\r\n{\r\n\t// 每次改动必须递增，规则见 AGENTS.md 第 9 节\r\n\t// 保持纯 ASCII：IMGUI 默认字体没有中文字形\r\n\tpublic const string Text = \"Custom v0.16\";\r\n}\r\n"
+    }
+  ]
+}

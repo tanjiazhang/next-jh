@@ -1628,11 +1628,14 @@ public class WorldManager : MonoBehaviour, IWorldCullService
 		}
 	}
 
+	private bool m_IsFromLogin = true;
+
 	public void LoadSceneComplete(bool isFromLogin = false)
 	{
 		EnterWorld();
 		UnloadUnusedAssets();
 		postScriptExecuted = false;
+		m_IsFromLogin = isFromLogin;
 		Instance.CreateWorld(isFromLogin);
 		CreateCamera();
 		CreateVMFreeCamera();
@@ -1673,31 +1676,31 @@ public class WorldManager : MonoBehaviour, IWorldCullService
 				SingletonMonoBehaviour<AudioController>.Instance._GetCategory("Sfx").Volume = 0f;
 			}
 			stopwatch.Restart();
-			LearnViewNew learnViewNew = null;
-			try
+			if (m_IsFromLogin)
 			{
-				learnViewNew = MainUILayer.Instance.FindOrElsePushForm("LearnViewNew") as LearnViewNew;
-				if (learnViewNew != null)
+				LearnViewNew learnViewNew = null;
+				try
 				{
-					learnViewNew.PreOpenAllView();
-					learnViewNew.OnClickClose();
-					learnViewNew.isPreOpen = false;
+					learnViewNew = MainUILayer.Instance.FindOrElsePushForm("LearnViewNew") as LearnViewNew;
+					if (learnViewNew != null)
+					{
+						learnViewNew.PreOpenAllView();
+						learnViewNew.OnClickClose();
+						learnViewNew.isPreOpen = false;
+					}
 				}
-			}
-			catch (Exception message)
-			{
-				if (Debuger.EnableLog)
+				catch (Exception message)
 				{
-					Debuger.LogError(message);
+					if (Debuger.EnableLog)
+					{
+						Debuger.LogError(message);
+					}
+					if (learnViewNew != null && !learnViewNew.SafeClose())
+					{
+						learnViewNew.Close();
+					}
 				}
-				if (learnViewNew != null && !learnViewNew.SafeClose())
-				{
-					learnViewNew.Close();
-				}
-			}
-			if (Debuger.EnableLog)
-			{
-				Debuger.LogFormat("preload LearnViewNew cost {0} ms", stopwatch.ElapsedMilliseconds);
+				Debuger.DiagFormat("preload LearnViewNew cost {0} ms", stopwatch.ElapsedMilliseconds);
 			}
 			while (!PlayerController.Instance.m_MeshComponent.IsLoadComplete())
 			{

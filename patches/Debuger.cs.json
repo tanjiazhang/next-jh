@@ -1,0 +1,15 @@
+{
+  "source": "Debuger.cs",
+  "baselineSha256": "decfa3f617f7c35d71d286ec56a638d2c36d3305030d35da8ba02161f4218b5a",
+  "modifiedSha256": "547416e8a6d22d7e929834db8826743ec2aabc0a226625bfdab18cdb3399a43b",
+  "isNew": false,
+  "modifiedText": "using UnityEngine;\r\n\r\npublic class Debuger\r\n{\r\n\tpublic static bool EnableLog = false;\r\n\r\n\tpublic static bool DiagLog = true;\r\n\r\n\tpublic static void DiagFormat(string format, params object[] args)\r\n\t{\r\n\t\tif (DiagLog)\r\n\t\t{\r\n\t\t\tDebug.LogFormat(\"[DIAG] \" + format, args);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LogFormat(string format, params object[] args)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.LogFormat(format, args);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void Log(object message)\r\n\t{\r\n\t\tLog(message, null);\r\n\t}\r\n\r\n\tpublic static void Log(object message, Object context)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.Log(message, context);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LogError(object message)\r\n\t{\r\n\t\tLogError(message, null);\r\n\t}\r\n\r\n\tpublic static void LogError(object message, Object context)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.LogError(message, context);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LogWarning(object message)\r\n\t{\r\n\t\tLogWarning(message, null);\r\n\t}\r\n\r\n\tpublic static void LogWarning(object message, Object context)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.LogWarning(message, context);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LogErrorFormat(string format, params object[] args)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.LogErrorFormat(format, args);\r\n\t\t}\r\n\t}\r\n\r\n\tpublic static void LogWarningFormat(string format, params object[] args)\r\n\t{\r\n\t\tif (EnableLog)\r\n\t\t{\r\n\t\t\tDebug.LogWarningFormat(format, args);\r\n\t\t}\r\n\t}\r\n}\r\n",
+  "hunks": [
+    {
+      "tag": "replace",
+      "baseLine": 5,
+      "before": "\tpublic static bool EnableLog => true;\r\n",
+      "after": "\tpublic static bool EnableLog = false;\r\n\r\n\tpublic static bool DiagLog = true;\r\n\r\n\tpublic static void DiagFormat(string format, params object[] args)\r\n\t{\r\n\t\tif (DiagLog)\r\n\t\t{\r\n\t\t\tDebug.LogFormat(\"[DIAG] \" + format, args);\r\n\t\t}\r\n\t}\r\n"
+    }
+  ]
+}

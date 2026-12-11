@@ -1,0 +1,66 @@
+--- a/SweetPotato/DataMgr.cs
++++ b/SweetPotato/DataMgr.cs
+@@ -14,6 +14,8 @@
+ public class DataMgr : Singleton<DataMgr>
+ {
+ 	public delegate bool ConditionCheck(long id);
++
++	public static bool s_ForceParallelDB = false;
+ 
+ 	public class RegisterType
+ 	{
+@@ -332,10 +334,7 @@
+ 			ItemPrototype.InitJingYuZhuXuanZeItems();
+ 			GC.Collect(0, GCCollectionMode.Optimized);
+ 			stopwatch.Stop();
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("LoadDB cost {0}ms", stopwatch.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("LoadDB cost {0}ms", stopwatch.ElapsedMilliseconds);
+ 		}
+ 	}
+ 
+@@ -1196,7 +1195,7 @@
+ 			Debuger.Log("loaddb csv start");
+ 		}
+ 		TestManagedHeap.printMemory();
+-		if (AppGame.Instance.m_LoadDBUseTask)
++		if (s_ForceParallelDB)
+ 		{
+ 			Dictionary<string, List<string[]>> dictionary = new Dictionary<string, List<string[]>>();
+ 			string[] array = Encoding.UTF8.GetString(bs).Split('\n');
+@@ -1252,10 +1251,7 @@
+ 				}));
+ 			}
+ 			Task.WaitAll(list.ToArray());
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("loaddb sb1 process cost {0}ms totalDataCount {1}", stopwatch2.ElapsedMilliseconds, array.Length);
+-			}
++			Debuger.DiagFormat("loaddb sb1 process cost {0}ms totalDataCount {1}", stopwatch2.ElapsedMilliseconds, array.Length);
+ 		}
+ 		else
+ 		{
+@@ -1322,19 +1318,13 @@
+ 				}
+ 			}
+ 			GC.Collect(0, GCCollectionMode.Optimized);
+-			if (Debuger.EnableLog)
+-			{
+-				Debuger.LogFormat("loaddb sb1 cost {0}ms", stopwatch2.ElapsedMilliseconds);
+-			}
++			Debuger.DiagFormat("loaddb sb1 cost {0}ms", stopwatch2.ElapsedMilliseconds);
+ 			stopwatch2.Restart();
+ 		}
+ 		WordEntry.ParseWordEntryType();
+ 		stopwatch2.Restart();
+ 		stopwatch.Stop();
+-		if (Debuger.EnableLog)
+-		{
+-			Debuger.LogFormat("LoadDB cost {0}ms", stopwatch.ElapsedMilliseconds);
+-		}
++		Debuger.DiagFormat("LoadDB cost {0}ms", stopwatch.ElapsedMilliseconds);
+ 		if (Debuger.EnableLog)
+ 		{
+ 			Debuger.Log("loaddb end");

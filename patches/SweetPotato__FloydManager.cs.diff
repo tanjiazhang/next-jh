@@ -1,0 +1,19 @@
+--- a/SweetPotato/FloydManager.cs
++++ b/SweetPotato/FloydManager.cs
+@@ -11,6 +11,8 @@
+ 
+ public class FloydManager : Singleton<FloydManager>
+ {
++	public static bool s_Loaded;
++
+ 	private static string path = Application.dataPath + "/Resources/floyd";
+ 
+ 	private static int wholeMapFloydGuid = 88888888;
+@@ -193,6 +195,7 @@
+ 	{
+ 		Stopwatch stopwatch = new Stopwatch();
+ 		stopwatch.Start();
++		s_Loaded = true;
+ 		if (!AppGame.Instance.mbCreateFloyd)
+ 		{
+ 			JsonData jsonData = null;

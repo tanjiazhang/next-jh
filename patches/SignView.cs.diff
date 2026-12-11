@@ -1,0 +1,11 @@
+--- a/SignView.cs
++++ b/SignView.cs
+@@ -309,7 +309,7 @@
+ 
+ 	public void OnClickExitGame()
+ 	{
+-		Application.Quit();
++		AppGame.Instance.RequestExitGame();
+ 	}
+ 
+ 	public override FormType GetFormType()

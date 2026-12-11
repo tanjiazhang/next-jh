@@ -1,0 +1,11 @@
+--- a/LoginView.cs
++++ b/LoginView.cs
+@@ -92,7 +92,7 @@
+ 
+ 	public void OnButtonClick_4()
+ 	{
+-		Application.Quit();
++		AppGame.Instance.RequestExitGame();
+ 	}
+ 
+ 	public bool CheckLogin(Action action)

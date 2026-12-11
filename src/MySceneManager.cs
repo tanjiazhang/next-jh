@@ -312,11 +312,14 @@ public class MySceneManager : MonoBehaviour
 
 	public IEnumerator LoadAddRemoveScene(List<LoadConfig> processLoadConfig)
 	{
+		float diagT0 = Time.realtimeSinceStartup;
 		if (processLoadConfig.Count == 0)
 		{
 			yield break;
 		}
 		int num;
+		int batchCount = 0;
+		int baseLoading = ResourceManager.loadingCount;
 		for (int i = 0; i < processLoadConfig.Count; i = num)
 		{
 			LoadConfig loadConfig = processLoadConfig[i];
@@ -327,16 +330,31 @@ public class MySceneManager : MonoBehaviour
 				{
 					if (prefabManifestTerrain != null && prefabManifestTerrain.manifestData.TryGetValue(loadConfig.m_Name, out var value))
 					{
-						yield return ResourceManager.Instance.LoadAssetBundle("Scene/scene_terrain_merger", loadConfig.m_Name, 0u, value.offset);
+						StartCoroutine(ResourceManager.Instance.LoadAssetBundle("Scene/scene_terrain_merger", loadConfig.m_Name, 0u, value.offset));
+						batchCount++;
 					}
 				}
 				else if (prefabManifestScene != null && prefabManifestScene.manifestData.TryGetValue(loadConfig.m_Name, out value2))
 				{
-					yield return ResourceManager.Instance.LoadAssetBundle("Scene/scene_all_merger", loadConfig.m_Name, 0u, value2.offset);
+					StartCoroutine(ResourceManager.Instance.LoadAssetBundle("Scene/scene_all_merger", loadConfig.m_Name, 0u, value2.offset));
+					batchCount++;
+				}
+				if (batchCount >= 16)
+				{
+					batchCount = 0;
+					while (ResourceManager.loadingCount > baseLoading)
+					{
+						yield return null;
+					}
 				}
 			}
 			num = i + 1;
 		}
+		while (ResourceManager.loadingCount > baseLoading)
+		{
+			yield return null;
+		}
+		Debuger.DiagFormat("LoadAddRemoveScene bundle done cost {0}ms count={1}", (Time.realtimeSinceStartup - diagT0) * 1000f, processLoadConfig.Count);
 		if (GameSaving.Instance.IsNoCacheResource && ResourceManager.Instance.GetLoadedBundle("Scene/scene_resext") != null)
 		{
 			resourceCollectionHashSet.Collect(processLoadConfig);
@@ -399,7 +417,7 @@ public class MySceneManager : MonoBehaviour
 			IL_02f9:
 			if (i != 0 && i % 10 == 0)
 			{
-				yield return new WaitForSeconds(0.3f);
+				yield return null;
 			}
 		}
 		foreach (KeyValuePair<string, AsyncOperation> item in asyncOperationDicAdd)
@@ -435,6 +453,7 @@ public class MySceneManager : MonoBehaviour
 				WorldManager.Instance.ResetDemolishObjectByIndex(sceneNameNew);
 			}
 		}
+		Debuger.DiagFormat("LoadAddRemoveScene scene done cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
 		foreach (KeyValuePair<string, AsyncOperation> item2 in asyncOperationDicRemove)
 		{
 			_ = item2.Key;
@@ -673,6 +692,10 @@ public class MySceneManager : MonoBehaviour
 	public void Update()
 	{
 		UpdateReleaseAsset();
+		if (WorldManager.Instance != null && WorldManager.Instance.m_CurMapinfo != null && WorldManager.Instance.m_CurMapinfo.type == 3)
+		{
+			return;
+		}
 		if ((!EnterModEditor && (AppGame.Instance.mbCreateFloyd || (WorldManager.Instance.m_CurMapinfo != null && WorldManager.Instance.m_CurMapinfo.type != 1 && WorldManager.Instance.m_CurMapinfo.type != 3) || WorldManager.Instance.m_bLoadingSceneMain || (m_CustomTargetPos == Vector3.zero && WorldManager.Instance != null && WorldManager.Instance.m_CurMapinfo.type == 3 && !m_LoginCanUpdate))) || m_Coroutine != null)
 		{
 			return;
@@ -711,9 +734,13 @@ public class MySceneManager : MonoBehaviour
 			}
 		}
 		bool flag = false;
-		flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigSceneTiny, zero, LoadRange, 7);
-		flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigTerrain, zero, LoadRange, 6);
-		flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigSceneBig, zero, LoadRange + loadRangeBigExtra, 5);
+		bool isLoginMap = WorldManager.Instance.m_CurMapinfo != null && WorldManager.Instance.m_CurMapinfo.type == 3;
+		if (!isLoginMap)
+		{
+			flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigSceneTiny, zero, LoadRange, 7);
+			flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigSceneBig, zero, LoadRange + loadRangeBigExtra, 5);
+		}
+		flag |= UpdateSceneConfig(m_MySceneCollection.m_SceneConfigTerrain, zero, isLoginMap ? 1 : LoadRange, 6);
 		if (AppGame.Instance.loadDistant)
 		{
 			if (m_UnoadDistantFlag)

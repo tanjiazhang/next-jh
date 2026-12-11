@@ -55,6 +55,12 @@ public class LoadingView : Form
 
 	private int switchLoadingItemCounter;
 
+	private float m_CreateWorldStartTime;
+
+	private float m_SceneFinishedStartTime;
+
+	private float m_SubScenePostStartTime;
+
 	public static bool m_LoadTeleport;
 
 	private float m_TeleportLoadingNoneTime;
@@ -248,7 +254,10 @@ public class LoadingView : Form
 
 	public IEnumerator LoadScene(int index)
 	{
+		float diagT0 = Time.realtimeSinceStartup;
 		yield return MySceneManager.Instance.CheckSceneResources();
+		Debuger.DiagFormat("LoadScene CheckSceneResources cost {0}ms", (Time.realtimeSinceStartup - diagT0) * 1000f);
+		float diagT1 = Time.realtimeSinceStartup;
 		if (index == 2)
 		{
 			string text = (MoveComponent.USECUSTOMNAVMESH ? "art_6_world_NoNavMesh" : "art_6_world");
@@ -272,6 +281,7 @@ public class LoadingView : Form
 				yield return null;
 			}
 		}
+		Debuger.DiagFormat("LoadScene AsyncLoad cost {0}ms", (Time.realtimeSinceStartup - diagT1) * 1000f);
 		m_LoadingState = ELoadingState.e_LoadingSceneLoadScene;
 	}
 
@@ -468,11 +478,9 @@ public class LoadingView : Form
 			stopwatch.Start();
 			LoadComplete.LoadSceneComplete();
 			stopwatch.Stop();
-			if (Debuger.EnableLog)
-			{
-				Debuger.LogFormat("ELoadingState.e_LoadingSceneLoadScene LoadSceneComplete  cost {0} ms", stopwatch.ElapsedMilliseconds);
-			}
+			Debuger.DiagFormat("ELoadingState.e_LoadingSceneLoadScene LoadSceneComplete  cost {0} ms", stopwatch.ElapsedMilliseconds);
 			m_LoadingState = ELoadingState.e_LoadingCreateWorld;
+			m_CreateWorldStartTime = Time.realtimeSinceStartup;
 			m_basePrecent = 0.3f;
 			break;
 		}
@@ -480,10 +488,16 @@ public class LoadingView : Form
 		{
 			_ = WorldManager.Instance.m_Dir.Count;
 			bool flag = true;
+			bool hasPlayer = PlayerController.Instance != null;
+			Vector3 playerPos = hasPlayer ? PlayerController.Instance.transform.position : Vector3.zero;
 			foreach (KeyValuePair<long, LocatableController> item in WorldManager.Instance.m_Dir)
 			{
 				if ((bool)(item.Value as NpcController) && item.Value.m_MeshComponent.m_isShowMesh && !item.Value.m_MeshComponent.IsLoadComplete() && item.Value.m_MeshComponent.m_eLoadMeshStep != MeshComponent.LoadState.Un_Load)
 				{
+					if (hasPlayer && (item.Value.transform.position - playerPos).sqrMagnitude > 10000f)
+					{
+						continue;
+					}
 					flag = false;
 				}
 			}
@@ -497,17 +511,17 @@ public class LoadingView : Form
 				WorldManager.Instance.m_bLoadingSceneMain = false;
 				m_basePrecent = 0.4f;
 				MySceneManager.Instance.Update();
+				Debuger.DiagFormat("e_LoadingCreateWorld cost {0}ms", (Time.realtimeSinceStartup - m_CreateWorldStartTime) * 1000f);
 				m_LoadingState = ELoadingState.e_LoadingSceneFinished;
-				if (Debuger.EnableLog)
-				{
-					Debuger.Log("e_LoadingSceneFinished" + Time.time);
-				}
+				m_SceneFinishedStartTime = Time.realtimeSinceStartup;
+				Debuger.DiagFormat("e_LoadingSceneFinished{0}", Time.time);
 			}
 			break;
 		}
 		case ELoadingState.e_LoadingSceneFinished:
 			if (!MySceneManager.Instance.IsLoading())
 			{
+				Debuger.DiagFormat("e_LoadingSceneFinished cost {0}ms", (Time.realtimeSinceStartup - m_SceneFinishedStartTime) * 1000f);
 				SetProgress(0.9f);
 				m_LoadingState = ELoadingState.e_LoadingSubSceneFinished;
 				if (AppGame.Instance.m_bNewGameLoad)
@@ -534,6 +548,7 @@ public class LoadingView : Form
 			WorldManager.Instance.UnloadUnusedAssets();
 			RefreshManager.Instance.UpdateReal();
 			m_WaitLoadingCount = 0f;
+			m_SubScenePostStartTime = Time.realtimeSinceStartup;
 			m_LoadingState = ELoadingState.e_LoadingSubSceneFinishedPost;
 			if (Debuger.EnableLog)
 			{
@@ -560,6 +575,11 @@ public class LoadingView : Form
 			MainView obj = FormManager.Instance.GetForm(FormType.FORM_TYPE_MAINVIEW) as MainView;
 			obj?.RefreshQuest();
 			obj?.CheckSkillsCoolDown();
+			Debuger.DiagFormat("LoadingPost cost {0}ms loadingCount={1} wait={2}s", (Time.realtimeSinceStartup - m_SubScenePostStartTime) * 1000f, ResourceManager.loadingCount, m_WaitLoadingCount);
+			if (WorldManager.Instance.m_PlayerEntity != null && !FloydManager.s_Loaded)
+			{
+				Singleton<FloydManager>.Instance.Load();
+			}
 			WorldManager.Instance.m_bLoadingScene = false;
 			if (!Form.SafeClose(FormType.FORM_TYPE_LOADING))
 			{
