@@ -1,12 +1,13 @@
 {
   "schema": "nextjh-patches/v1",
-  "generated": "2026-12-11 08:47:31",
-  "baseline": "baseline",
+  "generated": "2026-12-11 09:05:41",
+  "baselineSource": "git:baseline/original",
+  "baselineTag": "baseline/original",
   "current": "src",
-  "baselineDirUsed": "D:\\work\\next-jh-x\\baseline",
   "entryCount": 7,
   "buildFixCount": 7,
   "customLogicCount": 0,
+  "newFileCount": 0,
   "entries": [
     {
       "id": "DamageableExample.cs",
@@ -14,6 +15,7 @@
       "patch": "DamageableExample.cs.json",
       "diff": "DamageableExample.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "7927f5f54d20d1d133e649d516b9215c56e2d570a6a6b93a14d038b23d4362b9",
       "modifiedSha256": "037cfe99ce70f60f5174645fd748750ccec75548f5d65c264f1ed78402ca8ab5",
@@ -25,6 +27,7 @@
       "patch": "ExampleDamageable.cs.json",
       "diff": "ExampleDamageable.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "44a17d0eb1bdb04b607933766d2ef5424801b84e80c0aa990308175b1a3352fa",
       "modifiedSha256": "7f307ff0a789d6dd7b9f53e8130385072984bfcdc5b66c5a5bb114f43f1f0b69",
@@ -36,6 +39,7 @@
       "patch": "MapViewNew.cs.json",
       "diff": "MapViewNew.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "8210fe69c684e836032a5c7a110219193c4b39c7bfa2a02e366445041dab49ae",
       "modifiedSha256": "e03a82cd2338bfd58db459509138503fb25d44bba99ec801a4d3faa6585b9835",
@@ -47,6 +51,7 @@
       "patch": "PatchManager.cs.json",
       "diff": "PatchManager.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "495c6670e23f0ce151b6d4774329d52063aea375408b7772ddb7679930f1ea5b",
       "modifiedSha256": "dae3e97a920f0217c35ab14b7286450d07313285bf8fe9588b449f651cad3b16",
@@ -58,6 +63,7 @@
       "patch": "SweetPotato__PlayerEntity.cs.json",
       "diff": "SweetPotato__PlayerEntity.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 2,
       "baselineSha256": "74f6604975e3aacd989222c872423091587202cd2d3fed3d93cff3c1f6cf07d3",
       "modifiedSha256": "322a6bdaa67a5916aea25cd0aca9d53efbd298634d16fa3e700a9e5885471ec1",
@@ -69,6 +75,7 @@
       "patch": "UnityEngine.UI__ToggleEx.cs.json",
       "diff": "UnityEngine.UI__ToggleEx.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "4c08a38dca595155727da570c2ffba4c603bc7d08169fbac4d0ac5725f0d3ec5",
       "modifiedSha256": "ef684474d2b020db716e84982fecbdc4e6fd244c44d4277ae040dd102d8cf441",
@@ -80,6 +87,7 @@
       "patch": "XuanShangBangView.cs.json",
       "diff": "XuanShangBangView.cs.diff",
       "kind": "编译修补",
+      "isNew": false,
       "hunks": 1,
       "baselineSha256": "4828a4452886657d0eba7d87272a74d5821e84000ea9b94ddd7a82420989789b",
       "modifiedSha256": "65fbe000a850f1eecddf6bad4740ce21b0854b3392f7d54367dcd74832e2c4de",
@@ -88,10 +96,10 @@
   ],
   "workflow": [
     "1. 新版本游戏到手后：python tools/restore.py --game-dir <新游戏目录> --out restore_out/",
-    "2. python patches/apply_patches.py --target restore_out/decompiled --check 查看可应用/冲突项",
+    "2. python patches/apply_patches.py --target restore_out/decompiled --check",
     "3. 去掉 --check 正式重放；CONFLICT 说明官方改过同一处，按同名 .diff 人工对齐",
-    "4. 把重放后的源码作为新 src/，用新版本 Managed 重建 refs/，dotnet build -c Release -t:Rebuild",
+    "4. 把重放结果作为新 src/，用新版本 Managed 重建 refs/，dotnet build -c Release -t:Rebuild",
     "5. python tools/deploy.py 把 bin/Assembly-CSharp.dll 更新到正式游戏目录",
-    "6. 以新版本反编译目录为新基线：python patches/build_patches.py --baseline restore_out/decompiled"
+    "6. 以新版本为新基线：重新提交并打新 tag，或 python patches/build_patches.py --baseline restore_out/decompiled"
   ]
 }

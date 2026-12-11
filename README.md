@@ -2,7 +2,7 @@
 
 本工程只负责**改造游戏逻辑 C# 并重新编译 `Assembly-CSharp.dll`**，不含任何游戏目录复制品。测试时直接用你自己的正式游戏目录，由 `tools/deploy.py` 把新 DLL 更新进去。
 
-一句话链路：`改 src/ → dotnet build → tools/deploy.py 替换正式游戏目录的 DLL → 启动游戏验证`，所有改动由 `baseline/ + patches/` 锚定，供游戏版本更新时完整迁移。
+一句话链路：`改 src/ → dotnet build → tools/deploy.py 替换正式游戏目录的 DLL → 启动游戏验证`。**改动检测由 git 基线 tag 负责**，`patches/` 只负责把改动打包成可离线重放的补丁，`baseline/` 只是冷备份。
 
 游戏为 Unity 2021.2.2f1 / Mono 后端，逻辑集中在单个 `Assembly-CSharp.dll`（原版 8,232,448 B），其余 100+ 个 DLL 是第三方库与引擎引用，只作编译引用、不反编译。
 
@@ -10,13 +10,15 @@
 
 | 项 | 值 |
 |---|---|
-| `baseline/` | 3018 个原版反编译 `.cs`，**字节级纯净基线** |
-| `src/` | 3018 个 `.cs` = baseline + 仅 7 个文件 / 8 处「编译必需修补」 |
+| git 历史 | `9c1be13` **tag `baseline/original`**：`src/` = 纯原版 3018 个 `.cs`；`a39183e` (master)：工程文件 + 7 文件 / 8 处编译修补 |
+| `baseline/` | 3018 个原版反编译 `.cs`，**仅作最原始干净源码的冷备份**，不参与任何对比逻辑 |
+| `src/` | 3018 个 `.cs` = 纯原版 + 仅 7 个文件 / 8 处「编译必需修补」 |
 | 玩法改动 | **0 处**。轻身功「无方向即向前」与 `OnGUI` 左上角黄字探针**均未纳入本工程**（它们只存在于旧工作区 `D:\work\next-jh\reconstruction\ModdedGame`） |
 | `refs/` | 261 个引用 DLL：`game/` 193、`unity/` 68；csproj 内 164 个 `<Reference>` |
 | `Assembly-CSharp.csproj` | `netstandard2.1` / LangVersion 12 / AllowUnsafeBlocks / 164 个相对 `refs\` 的 HintPath |
 | 编译 | `0 错误 / 66 警告`，约 8.5 秒；产物 `bin/Assembly-CSharp.dll` 8,234,496 B，SHA256 `6eedcbe26853de4767f690356835412548d4ff55720141f4d0b6334904a6ba70`（与最初重建 DLL 字节一致，证明源码无残留改动） |
-| `patches/manifest.json` | 初始 7 个补丁 / 8 个 hunk，全部为「编译修补」，自定义逻辑 0 项 |
+| `patches/manifest.json` | 初始 7 个补丁 / 8 个 hunk，全部为「编译修补」，自定义逻辑 0 项；`baselineSource: git:baseline/original` |
+| 换行口径 | `.gitattributes` 的 `* -text` + 仓库本地 `core.autocrlf=false`，保证 git 对象里的 `.cs` 与反编译原文件字节一致（双哈希判定依赖这一点） |
 | 工程体积 | 约 114 MiB（不含被 `.gitignore` 排除的 `bin/obj` 等） |
 
 ## 2. 目录结构
@@ -24,14 +26,15 @@
 | 路径 | 职责 | git |
 |---|---|---|
 | `src/` | 工作源码，所有逻辑改动都写在这里 | 提交 |
-| `baseline/` | 原版反编译基线，永不在其中改代码；用于生成 diff 与检测改动 | 提交 |
+| `baseline/` | 纯净原版源码冷备份，永不在此改代码；脚本不读取它 | 提交 |
 | `refs/game`、`refs/unity` | 编译引用 DLL，本地副本，构建不依赖游戏目录 | 提交 |
 | `Assembly-CSharp.csproj` | 编译工程，HintPath 全部相对路径 | 提交 |
-| `patches/` | `manifest.json`、`*.json`（补丁正文含修改后全文）、`*.diff`（人读差异）、`build_patches.py`、`apply_patches.py` | 提交 |
+| `patches/` | `manifest.json`、`*.json`（补丁正文含修改后全文）、`*.diff`、`build_patches.py`、`apply_patches.py` | 提交 |
 | `tools/dotnet-tools/` | `ilspycmd.exe` 9.1.0.7988 及其 `.store` 依赖（离线可用） | 提交 |
 | `tools/deploy.py` | **编译 + 备份 + 更新正式游戏目录 DLL + 读回校验 + 回滚** | 提交 |
 | `tools/restore.py` | 从游戏 DLL 还原反编译源码与引用（版本升级用） | 提交 |
 | `tools/deploy.bat` | 双击入口，等价于 `python tools/deploy.py` | 提交 |
+| `.gitattributes`、`core.autocrlf=false` | 禁用换行转换，守住字节级哈希口径 | 提交 / 本地配置 |
 | `.gitignore` | 排除 `bin/ obj/ *.log backups/ deploy.config.json restore_out/ patches/_selftest/` | 提交 |
 | `bin/`、`obj/` | 构建产物 | 忽略 |
 | `backups/` | 每次替换前的游戏 DLL 备份 | 忽略 |
@@ -41,17 +44,11 @@
 
 - `dotnet` 9.x（`TargetFramework=netstandard2.1`，SDK 自带引用程序集，无需联网 NuGet）
 - `python` 3.13（仅标准库）
+- `git`（**基线机制的真相源**）
 - `tools/dotnet-tools/ilspycmd.exe`（ILSpy 9.1.0.7988，随工程提交）
 - 不需要 Unity Editor、不需要许可证、不需要 WebGL/Web 运行时
 
-初始化仓库（自行执行，本工程未代为 `git init`）：
-
-```
-cd D:\work\next-jh-x
-git init
-git add -A
-git commit -m "init: 反编译基线 + 可编译工程 + 补丁/部署工具链"
-```
+仓库已初始化并打好基线 tag，直接 `git log --oneline --decorate --all` 可见两次提交与 tag。后续按常规开发提交即可；**tag `baseline/original` 永不移动、不重建**。
 
 ## 4. 日常开发流程
 
@@ -71,7 +68,7 @@ python patches/build_patches.py
 git add -A && git commit -m "logic: <改动说明>"
 ```
 
-`deploy.py` 可先用 `--dry-run` 看计划、`--status` 比对哈希、`--rollback` 回滚。
+`build_patches.py` 的清单来自 `git diff --name-only baseline/original -- src/`，**改动被 commit 之后依然在清单里**（tag 不随 HEAD 移动），所以第 4 步与第 5 步的先后顺序不影响完整性。`deploy.py` 可先用 `--dry-run` 看计划、`--status` 比对哈希、`--rollback` 回滚。
 
 改逻辑的**安全区**：方法体内的语句、新增私有方法、局部常量。战斗/技能/任务/背包/公式等典型类在 `AppGame.cs`、`SweetPotato\DataMgr.cs`、`WorldManager.cs`、`AutomatManager.cs`、`CallFunc.cs`、`BagSystem.cs`、`SpellAura.cs`、`PlayerStateComponent.cs` 等。
 
@@ -92,7 +89,7 @@ tools\dotnet-tools\ilspycmd.exe -p --disable-updatecheck -o restore_out\decompil
   "<游戏目录>\下一站江湖Ⅱ_Data\Managed\Assembly-CSharp.dll"
 ```
 
-`-p` 导出整个 C# 工程（每个类型一个 `.cs` 并按命名空间建目录）加一份原始 csproj。游戏未混淆，符号完整；本工程 `baseline/` 就是这份产物的全部 `.cs`。
+`-p` 导出整个 C# 工程（每个类型一个 `.cs` 并按命名空间建目录）加一份原始 csproj。游戏未混淆，符号完整；本工程基线 tag 里的 `src/` 就是这份产物的全部 `.cs`。
 
 ### 5.2 编译引用 DLL
 
@@ -118,7 +115,7 @@ tools\dotnet-tools\ilspycmd.exe -p --disable-updatecheck -o restore_out\decompil
 
 ### 5.4 为什么有 7 个文件 / 8 处「编译修补」
 
-ilspycmd 产物本身**不能原样编译**，有 8 处反编译器信息丢失，属于还原工程的必需修补而非玩法改动，`src/` 只比 `baseline/` 多这些：
+ilspycmd 产物本身**不能原样编译**，有 8 处反编译器信息丢失，属于还原工程的必需修补而非玩法改动。相对基线 tag，`src/` 只多这些：
 
 | 文件 | 修补 |
 |---|---|
@@ -127,21 +124,31 @@ ilspycmd 产物本身**不能原样编译**，有 8 处反编译器信息丢失�
 | `PatchManager.cs` | 反编译器遗漏闭包类定义，改用方法四个参数 |
 | `SweetPotato\PlayerEntity.cs` | 两处 `Math.Clamp` 补显式 `sbyte`/`int` 转换 |
 
-`patches/build_patches.py` 用 `BUILD_FIX` 集合把这几个文件固定归类为「编译修补」，其余任何与基线的差异都自动归类为「自定义逻辑」，因此**不需要手工登记改了哪些文件**。
+`build_patches.py` 用 `BUILD_FIX` 集合把这几个文件固定归类为「编译修补」，**该集合只做说明性分类，不决定对比范围**；其余任何相对基线的差异都自动归类为「自定义逻辑」，因此不需要手工登记改了哪些文件。
 
 ## 6. 版本更新：通过对比基线同步全部改动
 
-### 6.1 原理
+### 6.1 原理（git 基线）
 
-`baseline/` 是原版反编译代码的字节级锚点。每次跑 `build_patches.py`，它逐文件比较 `baseline/` 与 `src/`，把**所有**差异生成自包含补丁：`*.json` 内含修改后全文、`baselineSha256`、`modifiedSha256`、hunk 列表；`*.diff` 供人读。补丁集自包含，不依赖 `src/` 是否还在，因此可以直接提交到 git。
+**基线 = git tag `baseline/original` 的 tree**，其内容就是纯原版反编译源码。不依赖物理目录、不依赖 manifest 记录、不依赖任何手工清单：
 
-新版本到手后拿新 DLL 重新反编译，用 `apply_patches.py` 按哈希判定重放（**整文件替换**，不用易歧义的短片段匹配）：
+| 环节 | 由谁保证 |
+|---|---|
+| 哪些文件改了 | `git diff --name-only baseline/original -- src/` ∪ `git ls-files --others --exclude-standard src/`（未跟踪新文件） |
+| 改动前原始字节 | `git show baseline/original:src/<路径>` |
+| 「官方改过同一处」的判定 | 补丁正文里的 `baselineSha256`（纯原版文件哈希） |
+| 迁移时写入什么 | `manifest.json` + `*.json` 补丁正文（含修改后全文，自包含、离线可用） |
+
+`build_patches.py` 默认走 git 模式，只处理这 N 个差异文件（当前 N=7），**不再全量扫描 3018 个文件**；实测输出与旧物理目录模式完全一致（7 补丁 / 8 hunk、双哈希相同）。`--baseline <目录>` 是无 git 环境或"以新版反编译目录为新基线"时的降级路径，此时退回全量扫描。
+
+`apply_patches.py` 按双哈希判定重放（**整文件替换**，不用易歧义的短片段匹配）：
 
 | 目标文件哈希 | 判定 | 行为 |
 |---|---|---|
 | `== modifiedSha256` | `UNCHANGED` | 已是补丁态 |
 | `== baselineSha256` | `APPLIED` | 官方没改这个文件，写入补丁全文，**改动 100% 无损** |
 | 其它 | `CONFLICT` | 官方改过同一处，停止并指向同名 `.diff`，绝不静默覆盖 |
+| 补丁标记 `isNew` 且目标不存在 | `APPLIED` | 创建新增文件 |
 
 ### 6.2 完整流程
 
@@ -155,27 +162,24 @@ python patches/apply_patches.py --target restore_out/v2/decompiled --check
 # 3. 正式重放全部改动
 python patches/apply_patches.py --target restore_out/v2/decompiled
 
-# 4. 用重放结果替换 src/ 与 baseline/，引用集若变化则用 restore_out/v2/refs 更新 refs/
-#    （先备份或提交一次 git，便于回退）
+# 4. 用重放结果替换 src/，引用集若变化则用 restore_out/v2/refs 更新 refs/
 # 5. 编译并部署
 dotnet build Assembly-CSharp.csproj -c Release -t:Rebuild
 python tools/deploy.py --game-dir "<新版游戏目录>"
 
-# 6. 以新版反编译目录为新基线，重建补丁集（此后的 diff 都相对新版本）
-python patches/build_patches.py --baseline restore_out/v2/decompiled
+# 6. 版本对齐后把新版设为新基线（二选一，推荐前者）
+#    a. 提交一次「纯新版源码」状态并打新 tag，随后 build_patches.py --tag <新tag>
+#    b. 或临时用物理目录：python patches/build_patches.py --baseline restore_out/v2/decompiled
 ```
 
-`CONFLICT` 处理：打开提示的 `.diff`，把自定义 hunk 手工合进新版同名文件，编译验证后重跑第 6 步；这是刻意的安全行为，无法自动做三方语义合并。若新版新增了官方修复恰好落在补丁文件里，也走这条路。
+`CONFLICT` 处理：打开提示的 `.diff`，把自定义 hunk 手工合进新版同名文件，编译验证后重跑第 6 步；这是刻意的安全行为，无法自动做三方语义合并。
 
 ### 6.3 本轮闭环实测
 
-用 `tools/restore.py` 从游戏原版 DLL 重新还原到 `restore_out/`，再跑 `apply_patches.py --target restore_out/decompiled`：
-
-- 干跑 `7 项 / 可应用 7 / 冲突 0`，正式重放 `APPLIED 7`；
-- 重放后 `3018` 个 `.cs` 与 `src/` **逐字节全等**；
-- `refs/game 193`、`refs/unity 68` 与工程 `refs/` **哈希全等**。
-
-即"还原 → 对比基线 → 重放全部改动"这条链是通的，不是纸面方案。
+- tag 里 `src/` 的 3018 个文件与 `baseline/` 冷备份**git blob 哈希全等**（0 不一致）；
+- `git diff --name-only baseline/original -- src/` 列出 7 个编译修补文件，且这些改动位于第二次提交中 —— 证明**已 commit 的改动不会被漏**；
+- `restore.py` 从游戏原版 DLL 重新还原 → `apply_patches.py` 干跑 `7/7 可应用 / 0 冲突`，正式重放 `APPLIED 7` → 结果 3018 个 `.cs` 与 `src/` **逐字节全等**；
+- `refs/game 193`、`refs/unity 68` 与工程 `refs/` 哈希全等。
 
 ## 7. 部署脚本 `tools/deploy.py`
 
@@ -198,8 +202,10 @@ python patches/build_patches.py --baseline restore_out/v2/decompiled
 2. **不要改类名、命名空间、`[SerializeField]` 字段名**：prefab / scene 的 `m_Script` GUID 与序列化字段名绑定，改了会 Missing Script。方法体内改动、加私有方法是安全的。
 3. 只用 `netstandard2.1` 可用 API（运行时是 Unity 自带 Mono 6.13），不要用 .NET 6+ 新 API。
 4. 别把 ilspycmd 原始产物整目录覆盖回 `src/`，否则 8 处编译修补丢失、编译报错；用 `apply_patches.py` 重放。
-5. 官方更新会整体换掉 DLL，改动只能靠 `patches/` 迁移；**每加一处逻辑改动就跑 `build_patches.py`**，让补丁集成为唯一真相源。
-6. 改数据表 `StreamingAssets/DB/db1.txt` 与图脚本 `Graphml/Bin/*.bytes` 不属于本工程范围，它们是明文数据，可直接改游戏目录。
+5. **tag `baseline/original` 永不移动**；若误删或重建，diff 口径会漂移。`.gitattributes` 与 `core.autocrlf=false` 也不能改，否则基线字节变化会让所有双哈希判定失真。
+6. 新增 `.cs` 文件会由 `git ls-files --others` 捕获并进入补丁集；**删除 `.cs` 不被支持**，`build_patches.py` 会明确报 FAIL 而不是静默跳过，避免漏项。
+7. 官方更新会整体换掉 DLL，改动只能靠 `patches/` 迁移；**每加一处逻辑改动就跑 `build_patches.py`**，让补丁集成为离线重放的唯一真相源。
+8. 改数据表 `StreamingAssets/DB/db1.txt` 与图脚本 `Graphml/Bin/*.bytes` 不属于本工程范围，它们是明文数据，可直接改游戏目录。
 
 ## 9. 怎么确认新 DLL 真的生效
 
@@ -211,8 +217,11 @@ python patches/build_patches.py --baseline restore_out/v2/decompiled
 ## 10. 复现命令速查
 
 ```
+git log --oneline --decorate --all
+git diff --name-only baseline/original -- src/
 dotnet build Assembly-CSharp.csproj -c Release --nologo -v:m -t:Rebuild
 python patches/build_patches.py
+python patches/build_patches.py --baseline <反编译目录>      # 降级/新基线
 python patches/apply_patches.py --target <新反编译目录> --check
 python tools/restore.py --game-dir <游戏目录> --out restore_out
 python tools/deploy.py --dry-run

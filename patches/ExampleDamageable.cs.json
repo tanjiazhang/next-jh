@@ -2,6 +2,7 @@
   "source": "ExampleDamageable.cs",
   "baselineSha256": "44a17d0eb1bdb04b607933766d2ef5424801b84e80c0aa990308175b1a3352fa",
   "modifiedSha256": "7f307ff0a789d6dd7b9f53e8130385072984bfcdc5b66c5a5bb114f43f1f0b69",
+  "isNew": false,
   "modifiedText": "using System.Runtime.CompilerServices;\r\nusing Runemark.DeadlyDungeonTraps;\r\nusing UnityEngine;\r\n\r\npublic class ExampleDamageable : MonoBehaviour, IDamageable\r\n{\r\n\tpublic int Health = 100;\r\n\r\n\tpublic void TakeDamage(DamageResult result)\r\n\t{\r\n\t\tHealth -= result.damage;\r\n\t\t_ = Health;\r\n\t\t_ = 0;\r\n\t}\r\n\r\n\t// 还原补丁：反编译器将显式接口属性 getter 输出成了方法，改为属性\r\n\tTransform IDamageable.transform => base.transform;\r\n}\r\n",
   "hunks": [
     {

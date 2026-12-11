@@ -47,9 +47,18 @@ def main() -> int:
         f = target / rel
         rec = {"source": rel, "status": "", "reason": "", "note": e["note"], "diff": e["diff"]}
         if not f.is_file():
-            rec["status"] = "CONFLICT"
-            rec["reason"] = "目标文件不存在（新版本可能改了文件名/命名空间）"
-            conflicts += 1
+            # 补丁集里的新增文件：目标不存在属预期，按补丁正文创建
+            p_new = json.loads((HERE / e["patch"]).read_text(encoding="utf-8"))
+            if e.get("isNew") and p_new.get("isNew") and f.parent.is_dir():
+                rec["status"] = "OK" if args.check else "APPLIED"
+                rec["reason"] = "干跑可新建（补丁标记为新增文件）" if args.check else "已创建新增文件"
+                applied += 1
+                if not args.check:
+                    f.write_bytes(p_new["modifiedText"].encode("utf-8"))
+            else:
+                rec["status"] = "CONFLICT"
+                rec["reason"] = "目标文件不存在（新版本可能改了文件名/命名空间）"
+                conflicts += 1
             results.append(rec)
             continue
         raw = f.read_bytes()
