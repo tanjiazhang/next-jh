@@ -1,5 +1,7 @@
 # 构建产物
-bin/
+# bin/ 整目录被忽略时子文件无法用 ! 反排除，故忽略 bin/* 再单独放行产物 DLL
+bin/*
+!bin/Assembly-CSharp.dll
 obj/
 *.log
 
