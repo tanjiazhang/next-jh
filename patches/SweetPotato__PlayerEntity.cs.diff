@@ -1,0 +1,20 @@
+--- a/SweetPotato/PlayerEntity.cs
++++ b/SweetPotato/PlayerEntity.cs
+@@ -1250,7 +1250,7 @@
+ 				m_JingJieGraphMgr.ActiveByGangLevel(WorldManager.Instance.m_PlayerEntity.jingjieGangLevel);
+ 				jingjieGangLevel = sbyte.Parse(data["jingjieGangLevel"].ToString());
+ 			}
+-			jingjieGangLevel = Math.Clamp(jingjieGangLevel, 0, 13);
++			jingjieGangLevel = (sbyte)Math.Clamp((int)jingjieGangLevel, 0, 13); // 还原补丁：补回丢失的类型转换，消除 netstandard2.1 Math.Clamp 重载二义性
+ 		}
+ 		Task.WaitAll(list.ToArray());
+ 		m_GuanTongManager.CheckYunGongXinFa();
+@@ -1355,7 +1355,7 @@
+ 				m_JingJieGraphMgr.ActiveByGangLevel(jingjieGangLevel);
+ 				jingjieGangLevel = sbyte.Parse(data["jingjieGangLevel"].ToString());
+ 			}
+-			jingjieGangLevel = Math.Clamp(jingjieGangLevel, 0, 13);
++			jingjieGangLevel = (sbyte)Math.Clamp((int)jingjieGangLevel, 0, 13); // 还原补丁：补回丢失的类型转换，消除 netstandard2.1 Math.Clamp 重载二义性
+ 		}
+ 		if (data.ContainsKey("m_CurFaceInfoDir"))
+ 		{

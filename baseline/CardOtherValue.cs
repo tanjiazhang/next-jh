@@ -1,0 +1,24 @@
+public enum CardOtherValue
+{
+	MP,
+	CurHP,
+	MaxHP,
+	ACK,
+	Def,
+	Damage,
+	RoundCur,
+	Team,
+	LunCi,
+	BuffCount,
+	SelfTeamCount,
+	TargetTeamCount,
+	UseSkillCount,
+	HurtCount,
+	AttackCount,
+	IsTriggerTarget,
+	IsTriggerCast,
+	LunCiSkillUseCount,
+	IsHaveBuffByID,
+	BaseSkillType,
+	SkillUseValue
+}

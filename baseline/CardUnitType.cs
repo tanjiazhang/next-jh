@@ -1,0 +1,19 @@
+public enum CardUnitType
+{
+	EnemyAll,
+	TeamAll,
+	EnemySingle,
+	TeamSingle,
+	Self,
+	EnemyLeft,
+	EnemyMid,
+	EnemyRight,
+	TeamLeft,
+	TeamMid,
+	TeamRight,
+	TriggerTarget,
+	TriggerCaster,
+	BuffCaster,
+	RomEnemy,
+	RomTeam
+}

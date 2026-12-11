@@ -1,0 +1,193 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors></WarningsAsErrors>
+    <NoWarn>0169;0649;0414;0067;0108;0114;0618;0612;0672;0809;1701;1702;CS8981;CS0436;CS1591;NU1701;NU1702;MSB3277;MSB3245</NoWarn>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>refs\game\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Autodesk.Fbx"><HintPath>refs\game\Autodesk.Fbx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BezierSolution.Runtime"><HintPath>refs\game\BezierSolution.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Boxophobic.TheVegetationEngine.Runtime"><HintPath>refs\game\Boxophobic.TheVegetationEngine.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Boxophobic.Utils.Scripts"><HintPath>refs\game\Boxophobic.Utils.Scripts.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Cinemachine"><HintPath>refs\game\Cinemachine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="clipper_library"><HintPath>refs\game\clipper_library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="com.rlabrecque.steamworks.net"><HintPath>refs\game\com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DemiLib"><HintPath>refs\game\DemiLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTween"><HintPath>refs\game\DOTween.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTween43"><HintPath>refs\game\DOTween43.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTween46"><HintPath>refs\game\DOTween46.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTween50"><HintPath>refs\game\DOTween50.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTweenAnimation"><HintPath>refs\game\DOTweenAnimation.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DOTweenPro"><HintPath>refs\game\DOTweenPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FbxBuildTestAssets"><HintPath>refs\game\FbxBuildTestAssets.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GPUInstancer"><HintPath>refs\game\GPUInstancer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="HDRPSamples"><HintPath>refs\game\HDRPSamples.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="HighlightingSystem"><HintPath>refs\game\HighlightingSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ICSharpCode.SharpZipLib"><HintPath>refs\game\ICSharpCode.SharpZipLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ImageEffects"><HintPath>refs\game\ImageEffects.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="LitJson"><HintPath>refs\game\LitJson.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MagicaClothV2"><HintPath>refs\game\MagicaClothV2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="mysql.data"><HintPath>refs\game\mysql.data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>refs\game\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NPOI"><HintPath>refs\game\NPOI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NPOI.OOXML"><HintPath>refs\game\NPOI.OOXML.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NPOI.OpenXml4Net"><HintPath>refs\game\NPOI.OpenXml4Net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NPOI.OpenXmlFormats"><HintPath>refs\game\NPOI.OpenXmlFormats.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="OSA"><HintPath>refs\game\OSA.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PerfectCulling"><HintPath>refs\game\PerfectCulling.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PWCommon3DLL"><HintPath>refs\game\PWCommon3DLL.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PWCommon5DLL"><HintPath>refs\game\PWCommon5DLL.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rail"><HintPath>refs\game\Rail.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RayFireAssembly"><HintPath>refs\game\RayFireAssembly.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RFLib_DotNet_2018"><HintPath>refs\game\RFLib_DotNet_2018.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SuperTextMesh"><HintPath>refs\game\SuperTextMesh.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Achievement.Runtime"><HintPath>refs\game\TapSDK.Achievement.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Achievement.Standalone.Runtime"><HintPath>refs\game\TapSDK.Achievement.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Compliance"><HintPath>refs\game\TapSDK.Compliance.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Compliance.Standalone.Runtime"><HintPath>refs\game\TapSDK.Compliance.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Core.Runtime"><HintPath>refs\game\TapSDK.Core.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Core.Standalone.Runtime"><HintPath>refs\game\TapSDK.Core.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.License.Runtime"><HintPath>refs\game\TapSDK.License.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.License.Standalone.Runtime"><HintPath>refs\game\TapSDK.License.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Login.Runtime"><HintPath>refs\game\TapSDK.Login.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Login.Standalone.Runtime"><HintPath>refs\game\TapSDK.Login.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Moment.Runtime"><HintPath>refs\game\TapSDK.Moment.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Moment.Standalone.Runtime"><HintPath>refs\game\TapSDK.Moment.Standalone.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Review.Runtime"><HintPath>refs\game\TapSDK.Review.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TapSDK.Update.Runtime"><HintPath>refs\game\TapSDK.Update.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.Animation.Runtime"><HintPath>refs\game\Unity.2D.Animation.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.Common.Runtime"><HintPath>refs\game\Unity.2D.Common.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.IK.Runtime"><HintPath>refs\game\Unity.2D.IK.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.PixelPerfect"><HintPath>refs\game\Unity.2D.PixelPerfect.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.SpriteShape.Runtime"><HintPath>refs\game\Unity.2D.SpriteShape.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.2D.Tilemap.Extras"><HintPath>refs\game\Unity.2D.Tilemap.Extras.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Burst"><HintPath>refs\game\Unity.Burst.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Burst.Unsafe"><HintPath>refs\game\Unity.Burst.Unsafe.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Collections"><HintPath>refs\game\Unity.Collections.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Collections.LowLevel.ILSupport"><HintPath>refs\game\Unity.Collections.LowLevel.ILSupport.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Formats.Fbx.Runtime"><HintPath>refs\game\Unity.Formats.Fbx.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>refs\game\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem.ForUI"><HintPath>refs\game\Unity.InputSystem.ForUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InternalAPIEngineBridge.001"><HintPath>refs\game\Unity.InternalAPIEngineBridge.001.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Mathematics"><HintPath>refs\game\Unity.Mathematics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime"><HintPath>refs\game\Unity.RenderPipelines.Core.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.ShaderLibrary"><HintPath>refs\game\Unity.RenderPipelines.Core.ShaderLibrary.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.HighDefinition.Config.Runtime"><HintPath>refs\game\Unity.RenderPipelines.HighDefinition.Config.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime"><HintPath>refs\game\Unity.RenderPipelines.HighDefinition.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary"><HintPath>refs\game\Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Subsystem.Registration"><HintPath>refs\game\Unity.Subsystem.Registration.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TerrainTools"><HintPath>refs\game\Unity.TerrainTools.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>refs\game\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Timeline"><HintPath>refs\game\Unity.Timeline.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.VisualEffectGraph.Runtime"><HintPath>refs\game\Unity.VisualEffectGraph.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.VisualScripting.Antlr3.Runtime"><HintPath>refs\game\Unity.VisualScripting.Antlr3.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.VisualScripting.Core"><HintPath>refs\game\Unity.VisualScripting.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.VisualScripting.Flow"><HintPath>refs\game\Unity.VisualScripting.Flow.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.VisualScripting.State"><HintPath>refs\game\Unity.VisualScripting.State.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.XR.Management"><HintPath>refs\game\Unity.XR.Management.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>refs\unity\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AccessibilityModule"><HintPath>refs\unity\UnityEngine.AccessibilityModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AIModule"><HintPath>refs\unity\UnityEngine.AIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AndroidJNIModule"><HintPath>refs\unity\UnityEngine.AndroidJNIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>refs\unity\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ARModule"><HintPath>refs\unity\UnityEngine.ARModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>refs\unity\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>refs\unity\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClothModule"><HintPath>refs\unity\UnityEngine.ClothModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClusterInputModule"><HintPath>refs\unity\UnityEngine.ClusterInputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClusterRendererModule"><HintPath>refs\unity\UnityEngine.ClusterRendererModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>refs\unity\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CrashReportingModule"><HintPath>refs\unity\UnityEngine.CrashReportingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.DirectorModule"><HintPath>refs\unity\UnityEngine.DirectorModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.DSPGraphModule"><HintPath>refs\unity\UnityEngine.DSPGraphModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GameCenterModule"><HintPath>refs\unity\UnityEngine.GameCenterModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GIModule"><HintPath>refs\unity\UnityEngine.GIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GridModule"><HintPath>refs\unity\UnityEngine.GridModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.HotReloadModule"><HintPath>refs\unity\UnityEngine.HotReloadModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>refs\unity\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>refs\unity\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>refs\unity\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputModule"><HintPath>refs\unity\UnityEngine.InputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule"><HintPath>refs\unity\UnityEngine.JSONSerializeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.LocalizationModule"><HintPath>refs\unity\UnityEngine.LocalizationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.NVIDIAModule"><HintPath>refs\unity\UnityEngine.NVIDIAModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>refs\unity\UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PerformanceReportingModule"><HintPath>refs\unity\UnityEngine.PerformanceReportingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Physics2DModule"><HintPath>refs\unity\UnityEngine.Physics2DModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>refs\unity\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ProfilerModule"><HintPath>refs\unity\UnityEngine.ProfilerModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule"><HintPath>refs\unity\UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>refs\unity\UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule"><HintPath>refs\unity\UnityEngine.SharedInternalsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SpatialTracking"><HintPath>refs\game\UnityEngine.SpatialTracking.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SpriteMaskModule"><HintPath>refs\unity\UnityEngine.SpriteMaskModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SpriteShapeModule"><HintPath>refs\unity\UnityEngine.SpriteShapeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.StreamingModule"><HintPath>refs\unity\UnityEngine.StreamingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SubstanceModule"><HintPath>refs\unity\UnityEngine.SubstanceModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SubsystemsModule"><HintPath>refs\unity\UnityEngine.SubsystemsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule"><HintPath>refs\unity\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainPhysicsModule"><HintPath>refs\unity\UnityEngine.TerrainPhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreFontEngineModule"><HintPath>refs\unity\UnityEngine.TextCoreFontEngineModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreTextEngineModule"><HintPath>refs\unity\UnityEngine.TextCoreTextEngineModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>refs\unity\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TilemapModule"><HintPath>refs\unity\UnityEngine.TilemapModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TLSModule"><HintPath>refs\unity\UnityEngine.TLSModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UaaLAnalyticsModule"><HintPath>refs\unity\UnityEngine.UaaLAnalyticsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>refs\game\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsModule"><HintPath>refs\unity\UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsNativeModule"><HintPath>refs\unity\UnityEngine.UIElementsNativeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>refs\unity\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UmbraModule"><HintPath>refs\unity\UnityEngine.UmbraModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UNETModule"><HintPath>refs\unity\UnityEngine.UNETModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsModule"><HintPath>refs\unity\UnityEngine.UnityAnalyticsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityConnectModule"><HintPath>refs\unity\UnityEngine.UnityConnectModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityCurlModule"><HintPath>refs\unity\UnityEngine.UnityCurlModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityTestProtocolModule"><HintPath>refs\unity\UnityEngine.UnityTestProtocolModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAssetBundleModule"><HintPath>refs\unity\UnityEngine.UnityWebRequestAssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule"><HintPath>refs\unity\UnityEngine.UnityWebRequestAudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>refs\unity\UnityEngine.UnityWebRequestModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule"><HintPath>refs\unity\UnityEngine.UnityWebRequestTextureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestWWWModule"><HintPath>refs\unity\UnityEngine.UnityWebRequestWWWModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VehiclesModule"><HintPath>refs\unity\UnityEngine.VehiclesModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VFXModule"><HintPath>refs\unity\UnityEngine.VFXModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VideoModule"><HintPath>refs\unity\UnityEngine.VideoModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VirtualTexturingModule"><HintPath>refs\unity\UnityEngine.VirtualTexturingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VRModule"><HintPath>refs\unity\UnityEngine.VRModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.WindModule"><HintPath>refs\unity\UnityEngine.WindModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.XR.LegacyInputHelpers"><HintPath>refs\game\UnityEngine.XR.LegacyInputHelpers.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.XRModule"><HintPath>refs\unity\UnityEngine.XRModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityWebSocket.Runtime"><HintPath>refs\game\UnityWebSocket.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Memory"><HintPath>refs\game\VisualDesignCafe.Memory.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Nature"><HintPath>refs\game\VisualDesignCafe.Nature.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Packages"><HintPath>refs\game\VisualDesignCafe.Packages.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Pooling"><HintPath>refs\game\VisualDesignCafe.Pooling.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Rendering"><HintPath>refs\game\VisualDesignCafe.Rendering.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Rendering.Nature"><HintPath>refs\game\VisualDesignCafe.Rendering.Nature.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.ShaderX"><HintPath>refs\game\VisualDesignCafe.ShaderX.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VisualDesignCafe.Threading"><HintPath>refs\game\VisualDesignCafe.Threading.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Whinarn.UnityMeshSimplifier.Runtime"><HintPath>refs\game\Whinarn.UnityMeshSimplifier.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XftWeapon"><HintPath>refs\game\XftWeapon.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="zxing.unity"><HintPath>refs\game\zxing.unity.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

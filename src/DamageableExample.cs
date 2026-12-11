@@ -35,9 +35,6 @@ public class DamageableExample : MonoBehaviour, IDamageable
 		}
 	}
 
-	[SpecialName]
-	Transform IDamageable.get_transform()
-	{
-		return base.transform;
-	}
+	// 还原补丁：反编译器将显式接口属性 getter 输出成了方法，改为属性
+	Transform IDamageable.transform => base.transform;
 }

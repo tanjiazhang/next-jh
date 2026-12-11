@@ -1,0 +1,26 @@
+public enum conditiontype
+{
+	none = 0,
+	talkedtonpc = 1,
+	hasitem = 2,
+	finishedquest = 4,
+	kill = 5,
+	onposition = 6,
+	follow = 7,
+	killedCreature = 11,
+	protect = 12,
+	talktonpc = 13,
+	useitem = 14,
+	learnskill = 15,
+	win = 16,
+	gotoposition = 19,
+	qiyuCondition = 20,
+	CheckUnitJingJie = 21,
+	CheckPlayerMakeItem = 22,
+	CheckTimeAchived = 23,
+	npcJiaoHuGuo = 24,
+	IsBubbleChatHappened = 25,
+	IsNpcAutoChatFinished = 26,
+	AutoChat = 27,
+	AutoChat2 = 28
+}

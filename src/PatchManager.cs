@@ -480,8 +480,8 @@ public class PatchManager
 		}
 		else
 		{
-			_003C_003Ec__DisplayClass56_0 _003C_003Ec__DisplayClass56_;
-			SplitDownLoader splitDownLoader = new SplitDownLoader(_003C_003Ec__DisplayClass56_.svPath, _003C_003Ec__DisplayClass56_.fullinfo, _003C_003Ec__DisplayClass56_.downProgress, _003C_003Ec__DisplayClass56_.callBack);
+			// 还原补丁：反编译器遗漏了 <>c__DisplayClass56_0 闭包类定义，其字段即本方法四个参数
+			SplitDownLoader splitDownLoader = new SplitDownLoader(svPath, fullinfo, downProgress, callBack);
 			splitDownLoader.Begin();
 			Instance.AddDownLoader(splitDownLoader);
 		}

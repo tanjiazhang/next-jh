@@ -217,9 +217,6 @@ public class ToggleEx : Selectable, IPointerClickHandler, IEventSystemHandler, I
 	{
 	}
 
-	[SpecialName]
-	Transform ICanvasElement.get_transform()
-	{
-		return base.transform;
-	}
+	// 还原补丁：反编译器将显式接口属性 getter 输出成了方法，改为属性
+	Transform ICanvasElement.transform => base.transform;
 }

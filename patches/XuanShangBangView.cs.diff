@@ -1,0 +1,11 @@
+--- a/XuanShangBangView.cs
++++ b/XuanShangBangView.cs
+@@ -2,6 +2,8 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using DG.Tweening;
++// 还原补丁：原工程同时引用 DOTween 与 Unity.VisualScripting，反编译器丢失了类型限定
++using Sequence = DG.Tweening.Sequence;
+ using Excalibur;
+ using SweetPotato;
+ using TMPro;
