@@ -1,0 +1,8 @@
+public enum RELATION_TYPE_GROUP
+{
+	RTG_ENEMY,
+	RTG_FRIEND,
+	RTG_FAMILY,
+	RTG_SHIMEN,
+	Count
+}

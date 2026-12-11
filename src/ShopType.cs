@@ -1,0 +1,19 @@
+public enum ShopType
+{
+	None,
+	CaiNong,
+	RouFan,
+	ZaHuoShang,
+	ShuShang,
+	YiGuanDaiFu,
+	JiuShang,
+	ShiFangXiaoEr,
+	BuPiShang,
+	TieJiang,
+	FuZhuangShang,
+	ShouShiShang,
+	YouFangLangZhong,
+	XingJiaoShangRen,
+	HeiShi,
+	Menpai
+}

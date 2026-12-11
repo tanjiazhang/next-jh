@@ -1,0 +1,4 @@
+# 反编译源码与补丁正文必须按原始字节保存：git 侧的 CRLF/LF 转换会破坏
+# patches/ 里的 baselineSha256 / modifiedSha256 双哈希判定口径。
+# -text 仅禁用换行转换，不影响 git diff 的文本差异能力。
+* -text

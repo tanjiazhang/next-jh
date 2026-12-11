@@ -1,0 +1,8 @@
+namespace ModSpace;
+
+public enum QUEST_FLAG
+{
+	QUEST_TYPE_UNDEF,
+	QUEST_TYPE_AUTO_FINISH,
+	QUEST_TYPE_ONE_CAN_FINISH
+}

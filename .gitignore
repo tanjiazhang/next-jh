@@ -1,0 +1,19 @@
+# 构建产物
+bin/
+obj/
+*.log
+
+# 部署备份、本机配置、还原输出（含本机绝对路径，不入库）
+backups/
+deploy.config.json
+restore_out/
+
+# 补丁自测副本
+patches/_selftest/
+
+# 编辑器与系统临时文件
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
