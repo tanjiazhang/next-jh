@@ -18,6 +18,8 @@ internal class QingShenGongState : IPlayerState
 
 	private bool m_IsReplaceCanYing;
 
+	private bool m_WasFlying;
+
 	public QingShenGongState(PlayerStateComponent playerState, PlayerStateManager stateManager)
 		: base(playerState, stateManager)
 	{
@@ -28,7 +30,9 @@ internal class QingShenGongState : IPlayerState
 	{
 		stateComponent.PlayTrail();
 		PlayerController.Instance.StopHurtRecover();
+		m_WasFlying = stateComponent.isFlying;
 		stateComponent.m_PlayerController.m_EnableRootMove = true;
+		stateComponent.m_PlayerController.m_EnableRootMoveGravity = false;
 		stateComponent.m_PlayerController.InterruptMatchTarget();
 		m_IsReplaceCanYing = false;
 		if (stateManager.HasReplaceAnim((int)qingGongType))
@@ -108,6 +112,7 @@ internal class QingShenGongState : IPlayerState
 
 	public override void DoBeforeExitState()
 	{
+		stateComponent.m_PlayerController.m_EnableRootMoveGravity = true;
 		if (m_IsReplaceCanYing)
 		{
 			stateComponent.m_PlayerController.m_AfterImageEffectsComponent.ReplaceCanYingMat();
@@ -127,14 +132,18 @@ internal class QingShenGongState : IPlayerState
 		else
 		{
 			Vector3 motion = ((m_DashDir == Vector3.zero) ? PlayerController.Instance.transform.forward : m_DashDir) * num * Time.smoothDeltaTime;
-			motion -= new Vector3(0f, 10f, 0f) * Time.smoothDeltaTime;
+			motion.y = 0f;
 			PlayerController.Instance.m_CharacterController.Move(motion);
 		}
 		if (m_DashTimer <= 0f)
 		{
 			PlayerController.Instance.m_AfterImageEffectsComponent.OpenAfterImage = false;
 			stateComponent.m_PlayerController.m_EnableRootMove = false;
-			if (stateComponent.IsMoving)
+			if (m_WasFlying)
+			{
+				stateComponent.EnterState(PlayerStateComponent.MoveState.MS_FALL);
+			}
+			else if (stateComponent.IsMoving)
 			{
 				stateComponent.EnterState(PlayerStateComponent.MoveState.MS_RUN);
 			}

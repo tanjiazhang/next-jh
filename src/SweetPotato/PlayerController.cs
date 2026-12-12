@@ -1452,21 +1452,33 @@ public class PlayerController : UnitController
 
 	public void DoAction(NpcController npcController, string description = "", string animName = "")
 	{
-		FaceTarget(npcController.Position);
+		bool isMine = npcController.m_NpcEntity.m_NpcPrototype.NpcSubType == NpcPrototype.NPC_SUB_TYPE.NST_MINE;
+		if (!isMine)
+		{
+			FaceTarget(npcController.Position);
+		}
 		if (!string.IsNullOrEmpty(description) && !string.IsNullOrEmpty(animName))
 		{
-			if (npcController.m_NpcEntity.m_NpcPrototype.NpcSubType == NpcPrototype.NPC_SUB_TYPE.NST_MINE && !Tools.IsPlayerVigorEng(1))
+			if (isMine && !Tools.IsPlayerVigorEng(1))
 			{
 				Tools.ShowItemUsedPop(LocalString.nojingli5);
 				return;
 			}
-			MainView.instance.DoAction(1f, description, animName, delegate
+			if (isMine)
 			{
-				if (npcController != null)
+				// 采集物按 F 同帧结算，不进读条 / 待机 / 采集动画，走路不中断
+				npcController.OnMouseClick();
+			}
+			else
+			{
+				MainView.instance.DoAction(1f, description, animName, delegate
 				{
-					npcController.OnMouseClick();
-				}
-			});
+					if (npcController != null)
+					{
+						npcController.OnMouseClick();
+					}
+				});
+			}
 		}
 		else
 		{
@@ -2824,6 +2836,14 @@ public class PlayerController : UnitController
 		{
 			Vector3 deltaPosition = rootMotionRedirect.m_animator.deltaPosition;
 			deltaPosition += deltaPosition * m_RootMoveSpeed;
+			if (m_PlayerStateComponent != null)
+			{
+				PlayerStateComponent.MoveState moveState = m_PlayerStateComponent.m_MoveState;
+				if (moveState == PlayerStateComponent.MoveState.MS_DASH_FRONT || moveState == PlayerStateComponent.MoveState.MS_DASH_BACK || moveState == PlayerStateComponent.MoveState.MS_DASH_LEFT || moveState == PlayerStateComponent.MoveState.MS_DASH_RIGHT)
+				{
+					deltaPosition.y = 0f;
+				}
+			}
 			if (m_EnableRootMoveGravity)
 			{
 				deltaPosition -= new Vector3(0f, 9.81f * Time.deltaTime, 0f);

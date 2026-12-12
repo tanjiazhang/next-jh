@@ -1,5 +1,14 @@
 --- a/PlayerStateComponent.cs
 +++ b/PlayerStateComponent.cs
+@@ -1190,7 +1190,7 @@
+ 				}
+ 			}
+ 		}
+-		else if (m_MoveState != MoveState.MS_FALL && m_MoveState != MoveState.MS_FLY_WATER1 && m_MoveState != MoveState.MS_FLY_WATER2 && m_MoveState != MoveState.MS_FLY_WATER3 && m_MoveState != MoveState.MS_MA_IDLE && m_MoveState != MoveState.MS_MA_RUN && m_MoveState != MoveState.MS_MA_FALL && m_MoveState != MoveState.MS_MA_JUMP && m_MoveState != MoveState.MS_CALL_SHANG_MA && m_MoveState != MoveState.MS_CALL_XIA_MA && m_MoveState != MoveState.MS_qianjingzhui && m_MoveState != MoveState.MS_FLY4_HOLD && m_MoveState != MoveState.MS_RUN_TAXUE)
++		else if (m_MoveState != MoveState.MS_FALL && m_MoveState != MoveState.MS_FLY_WATER1 && m_MoveState != MoveState.MS_FLY_WATER2 && m_MoveState != MoveState.MS_FLY_WATER3 && m_MoveState != MoveState.MS_MA_IDLE && m_MoveState != MoveState.MS_MA_RUN && m_MoveState != MoveState.MS_MA_FALL && m_MoveState != MoveState.MS_MA_JUMP && m_MoveState != MoveState.MS_CALL_SHANG_MA && m_MoveState != MoveState.MS_CALL_XIA_MA && m_MoveState != MoveState.MS_qianjingzhui && m_MoveState != MoveState.MS_FLY4_HOLD && m_MoveState != MoveState.MS_RUN_TAXUE && m_MoveState != MoveState.MS_DASH_FRONT && m_MoveState != MoveState.MS_DASH_BACK && m_MoveState != MoveState.MS_DASH_LEFT && m_MoveState != MoveState.MS_DASH_RIGHT)
+ 		{
+ 			m_StateManager.canPaQianginFall = true;
+ 			EnterState(MoveState.MS_FALL);
 @@ -1375,23 +1375,13 @@
  		{
  			m_PlayerStateData = ResourceManager.Instance.GetPrefabMix<PlayerStateData>("Prefab/PlayerStateData.asset");

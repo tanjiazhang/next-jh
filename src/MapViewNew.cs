@@ -838,6 +838,7 @@ public class MapViewNew : Form
 		}
 		btn_ShiLi.SetActivate(active: false);
 		targetZoomScale = TeleportZoomScale;
+		RefreshCursorNames();
 	}
 
 	public void OnClickClose()
@@ -1236,6 +1237,8 @@ public class MapViewNew : Form
 			if (!m_MapNpcCursorTrans.ContainsKey(entity.guid))
 			{
 				m_MapNpcCursorTrans[entity.guid] = UnityEngine.Object.Instantiate(UIMapTeleportCursor, mask.transform);
+				// 传送地标属于地图关键点，名字常显，不再依赖鼠标悬停的 MapTipView
+				EnsureCursorName(m_MapNpcCursorTrans[entity.guid], GetCursorDisplayName(entity));
 				Vector2 rectOriginSizeData = m_MapNpcCursorTrans[entity.guid].localScale;
 				RectTransform rect = m_MapNpcCursorTrans[entity.guid];
 				if (AppGame.Instance.m_MobileTest)
@@ -1289,6 +1292,133 @@ public class MapViewNew : Form
 		}
 	}
 
+	// 地图关键点常显名字：给图标挂文本子标签，随图标一起移动、显隐和缩放
+	private bool IsMapKeyPoint(NpcEntity entity)
+	{
+		if (entity == null || entity.m_NpcPrototype == null)
+		{
+			return false;
+		}
+		NpcPrototype.NPC_SUB_TYPE subType = entity.m_NpcPrototype.NpcSubType;
+		if (subType == NpcPrototype.NPC_SUB_TYPE.NST_TELEPORT || subType == NpcPrototype.NPC_SUB_TYPE.NST_FUCTION || subType == NpcPrototype.NPC_SUB_TYPE.NST_XUANSHANGBANG)
+		{
+			return true;
+		}
+		NpcInteract.INTERACT_TYPE[] interactTypes = new NpcInteract.INTERACT_TYPE[6]
+		{
+			NpcInteract.INTERACT_TYPE.IT_SHOP,
+			NpcInteract.INTERACT_TYPE.IT_COOK,
+			NpcInteract.INTERACT_TYPE.IT_ELIXIR,
+			NpcInteract.INTERACT_TYPE.IT_WASH,
+			NpcInteract.INTERACT_TYPE.IT_DAB,
+			NpcInteract.INTERACT_TYPE.IT_MENPAIXUANSHANG
+		};
+		foreach (NpcInteract.INTERACT_TYPE interactType in interactTypes)
+		{
+			List<NpcInteract> interacts = NpcInteract.GetNpcInteractsByNpcIdAndType(entity.m_NpcPrototype.id, interactType);
+			if (interacts != null && interacts.Count > 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// 与 MapTipView.Init(NpcEntity, teleport) 取同一份名字，保证常显与悬停显示一致
+	private string GetCursorDisplayName(NpcEntity entity)
+	{
+		if (entity == null)
+		{
+			return "";
+		}
+		if (m_Teleport && PlayerController.Instance != null && PlayerController.Instance.m_PlayerEntity != null)
+		{
+			List<int> teleports = TeleportTrans.GetTeleports(PlayerController.Instance.m_PlayerEntity.m_curNpcTalkID);
+			if (teleports != null)
+			{
+				for (int i = 0; i < teleports.Count; i++)
+				{
+					TeleportTrans teleportInfo = TeleportTrans.GetInfo(teleports[i]);
+					if (teleportInfo != null && teleportInfo.teleportTarget == entity.guid)
+					{
+						return Stringlang.GetStr(teleportInfo.detination);
+					}
+				}
+			}
+		}
+		return entity.GetNpcName();
+	}
+
+	private void EnsureCursorName(RectTransform cursor, string displayName)
+	{
+		if (cursor == null || string.IsNullOrEmpty(displayName))
+		{
+			return;
+		}
+		Transform exist = cursor.Find("CursorName");
+		if (exist != null)
+		{
+			TextMeshProUGUI existText = exist.GetComponent<TextMeshProUGUI>();
+			if (existText != null)
+			{
+				existText.SetLocalText(displayName);
+			}
+			return;
+		}
+		TextMeshProUGUI template = UIMapAreaName.FindChildCustom<TextMeshProUGUI>();
+		if (template == null)
+		{
+			return;
+		}
+		TextMeshProUGUI label = UnityEngine.Object.Instantiate(template, cursor);
+		label.gameObject.name = "CursorName";
+		// 模板带 LocalText（本地化 id 与字号设置），去掉后文本完全由本类控制
+		LocalText localText = label.GetComponent<LocalText>();
+		if (localText != null)
+		{
+			UnityEngine.Object.Destroy(localText);
+		}
+		RectTransform rect = label.rectTransform;
+		rect.anchorMin = new Vector2(0.5f, 0.5f);
+		rect.anchorMax = new Vector2(0.5f, 0.5f);
+		rect.pivot = new Vector2(0.5f, 0.5f);
+		rect.sizeDelta = new Vector2(220f, 30f);
+		rect.anchoredPosition = new Vector2(0f, -22f);
+		label.enableAutoSizing = false;
+		label.fontSize = 18f;
+		label.overflowMode = TextOverflowModes.Overflow;
+		label.raycastTarget = false;
+		label.SetLocalText(displayName);
+		label.gameObject.SetActivate(active: true);
+	}
+
+	// 进入传送态时地图图标可能已存在，统一刷新一次已有标签
+	private void RefreshCursorNames()
+	{
+		foreach (KeyValuePair<long, RectTransform> pair in m_MapNpcCursorTrans)
+		{
+			if (pair.Value == null)
+			{
+				continue;
+			}
+			Transform label = pair.Value.Find("CursorName");
+			if (label == null)
+			{
+				continue;
+			}
+			TextMeshProUGUI text = label.GetComponent<TextMeshProUGUI>();
+			if (text == null)
+			{
+				continue;
+			}
+			NpcEntity entity = WorldManager.Instance.GetEntity(pair.Key) as NpcEntity;
+			if (entity != null)
+			{
+				text.SetLocalText(GetCursorDisplayName(entity));
+			}
+		}
+	}
+
 	private List<RectTransform> NpcIcon()
 	{
 		List<RectTransform> list = new List<RectTransform>();
@@ -1309,10 +1439,12 @@ public class MapViewNew : Form
 			{
 				continue;
 			}
-			NpcEntity npcEntity = npcController.m_Entity;
-			bool flag2 = false;
-			bool flag3 = false;
-			bool showTip = true;
+		NpcEntity npcEntity = npcController.m_Entity;
+		// 只在图标首次创建时取名并挂标签，避免每帧重复查交互表/传送表
+		bool isNewCursor = !m_MapNpcCursorTrans.ContainsKey(npcController.m_Entity.guid);
+		bool flag2 = false;
+		bool flag3 = false;
+		bool showTip = true;
 			if (npcEntity.m_EntityType == EntityType.P_NPC)
 			{
 				if (npcController.m_Entity.m_NpcPrototype.NpcType == NpcPrototype.NPC_TYPE.NT_LOCAL && npcSubType == NpcPrototype.NPC_SUB_TYPE.NST_FISH_POINT)
@@ -1700,9 +1832,13 @@ public class MapViewNew : Form
 					flag2 = true;
 				}
 			}
-			Vector3 vector = GetUnitMapPosition(npcController);
-			RectTransform rectTransform5 = m_MapNpcCursorTrans[npcController.m_Entity.guid];
-			if (flag2)
+		Vector3 vector = GetUnitMapPosition(npcController);
+		RectTransform rectTransform5 = m_MapNpcCursorTrans[npcController.m_Entity.guid];
+		if (isNewCursor && IsMapKeyPoint(npcEntity))
+		{
+			EnsureCursorName(rectTransform5, GetCursorDisplayName(npcEntity));
+		}
+		if (flag2)
 			{
 				rectTransform5.gameObject.SetActivate(active: false);
 			}

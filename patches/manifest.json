@@ -1,12 +1,12 @@
 {
   "schema": "nextjh-patches/v1",
-  "generated": "2026-12-12 00:03:46",
+  "generated": "2026-12-12 16:26:03",
   "baselineSource": "git:baseline/original",
   "baselineTag": "baseline/original",
   "current": "src",
-  "entryCount": 31,
+  "entryCount": 32,
   "buildFixCount": 7,
-  "customLogicCount": 24,
+  "customLogicCount": 25,
   "newFileCount": 1,
   "entries": [
     {
@@ -42,7 +42,7 @@
       "isNew": true,
       "hunks": 1,
       "baselineSha256": "",
-      "modifiedSha256": "c0ce4a047b5a0f93829da2d7b89e64a2193bb200465e05e169b98edc4d4cc8d2",
+      "modifiedSha256": "3fb35e502b4b093365ea84ca7e153682b23958dfb3f476471904a11c3a550ff6",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -100,9 +100,9 @@
       "diff": "GameScript.Scripts.FLY__QingShenGongState.cs.diff",
       "kind": "自定义逻辑",
       "isNew": false,
-      "hunks": 1,
+      "hunks": 7,
       "baselineSha256": "d38152cc222fece8df79cddef3685bb8b694d576b9cba3c6aa3ada562f6b48eb",
-      "modifiedSha256": "cec4ea8494a0ea0e6b4322c522c853fde322f2fbc60adae51a5f5802e8bcb19a",
+      "modifiedSha256": "302330ca16a5fcc1399a90751f54bf167f9cda60aff25e07fe84f241f59671c6",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -148,9 +148,9 @@
       "diff": "MapViewNew.cs.diff",
       "kind": "编译修补",
       "isNew": false,
-      "hunks": 1,
+      "hunks": 6,
       "baselineSha256": "8210fe69c684e836032a5c7a110219193c4b39c7bfa2a02e366445041dab49ae",
-      "modifiedSha256": "e03a82cd2338bfd58db459509138503fb25d44bba99ec801a4d3faa6585b9835",
+      "modifiedSha256": "f526a4c061a0ca3bb9ac6a98d05c24ca8abc86a873a6d293af0f9854d5e94342",
       "note": "编译修补：类型别名（DOTween / VisualScripting 同名 Sequence）"
     },
     {
@@ -196,9 +196,9 @@
       "diff": "PlayerStateComponent.cs.diff",
       "kind": "自定义逻辑",
       "isNew": false,
-      "hunks": 2,
+      "hunks": 3,
       "baselineSha256": "1e8b918c4c17001e549c0438e66c8690357f05ddb45567890a9c5a5287e1ce14",
-      "modifiedSha256": "24fdd5ce452a356eba625a204c4b656b1a39e7fe90608ceffffee3185121e3f8",
+      "modifiedSha256": "9b1cb6de5926abfeb275141833f2b25988cd11b58d90cafc6b52977f42a1a9c8",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -295,6 +295,18 @@
       "hunks": 5,
       "baselineSha256": "1ecadde81cfa45dfa35de000423a81639dd893533e7cc6e5ad6969e60d91a386",
       "modifiedSha256": "45cdc39708437eedb205d017bf0740406e243505108be7b57beb81f1c898eb8c",
+      "note": "自定义逻辑改动（建议在此补充说明）"
+    },
+    {
+      "id": "SweetPotato__PlayerController.cs",
+      "source": "SweetPotato\\PlayerController.cs",
+      "patch": "SweetPotato__PlayerController.cs.json",
+      "diff": "SweetPotato__PlayerController.cs.diff",
+      "kind": "自定义逻辑",
+      "isNew": false,
+      "hunks": 6,
+      "baselineSha256": "3ee1f44b446a2c2c01bb819ba0aea1add89303b57744005f9f21f40cb251f136",
+      "modifiedSha256": "2e458ffc558edf6a79b9cc23a0f0443763fd6fa53bf9e1c0a3764a3bf998c5d9",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
