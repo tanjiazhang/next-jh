@@ -9,7 +9,19 @@
  using Excalibur;
  using SweetPotato;
  using SweetPotato.Identity;
-@@ -836,6 +838,7 @@
+@@ -426,6 +428,11 @@
+ 	public bool isFromItem;
+ 
+ 	private long m_TelePortGuid;
++
++	// 任意点传送模式（V 切换）：开启后左键点地图空白处直接传送到该坐标
++	private bool m_AnyPointTeleport;
++
++	private const int AnyPointTeleportCost = 1000;
+ 
+ 	private Vector3 curScreenPos;
+ 
+@@ -836,6 +843,7 @@
  		}
  		btn_ShiLi.SetActivate(active: false);
  		targetZoomScale = TeleportZoomScale;
@@ -17,7 +29,15 @@
  	}
  
  	public void OnClickClose()
-@@ -1234,6 +1237,8 @@
+@@ -891,6 +899,7 @@
+ 
+ 	protected override void OnClose()
+ 	{
++		m_AnyPointTeleport = false;
+ 		CloseMapMark();
+ 		base.OnClose();
+ 		CloseMapTipView();
+@@ -1234,6 +1243,8 @@
  			if (!m_MapNpcCursorTrans.ContainsKey(entity.guid))
  			{
  				m_MapNpcCursorTrans[entity.guid] = UnityEngine.Object.Instantiate(UIMapTeleportCursor, mask.transform);
@@ -26,7 +46,7 @@
  				Vector2 rectOriginSizeData = m_MapNpcCursorTrans[entity.guid].localScale;
  				RectTransform rect = m_MapNpcCursorTrans[entity.guid];
  				if (AppGame.Instance.m_MobileTest)
-@@ -1287,6 +1292,133 @@
+@@ -1287,6 +1298,133 @@
  		}
  	}
  
@@ -160,7 +180,7 @@
  	private List<RectTransform> NpcIcon()
  	{
  		List<RectTransform> list = new List<RectTransform>();
-@@ -1307,10 +1439,12 @@
+@@ -1307,10 +1445,12 @@
  			{
  				continue;
  			}
@@ -177,7 +197,7 @@
  			if (npcEntity.m_EntityType == EntityType.P_NPC)
  			{
  				if (npcController.m_Entity.m_NpcPrototype.NpcType == NpcPrototype.NPC_TYPE.NT_LOCAL && npcSubType == NpcPrototype.NPC_SUB_TYPE.NST_FISH_POINT)
-@@ -1698,9 +1832,13 @@
+@@ -1698,9 +1838,13 @@
  					flag2 = true;
  				}
  			}
@@ -194,3 +214,111 @@
  			{
  				rectTransform5.gameObject.SetActivate(active: false);
  			}
+@@ -3043,6 +3187,11 @@
+ 
+ 	private void UpdateKeyInput()
+ 	{
++		if (Input.GetKeyDown(KeyCode.V) && WorldManager.Instance.m_PlayerEntity != null)
++		{
++			m_AnyPointTeleport = !m_AnyPointTeleport;
++			Tools.ShowItemUsedPop(m_AnyPointTeleport ? "任意点传送已开启：左键点地图选位置，按 V 关闭" : "任意点传送已关闭");
++		}
+ 		if ((Input.GetKeyDown(KeyCode.Tab) || (WorldManager.Instance.IsShouBing() && WorldManager.Instance.m_PlayerInputAction != null && WorldManager.Instance.m_PlayerInputAction.UI.Locate.IsPressed())) && WorldManager.Instance.m_PlayerEntity != null && WorldManager.Instance.m_PlayerEntity.m_UnitController != null)
+ 		{
+ 			SetShowWorldPos(WorldManager.Instance.m_PlayerEntity.m_UnitController.Position);
+@@ -3576,6 +3725,16 @@
+ 			}
+ 			return;
+ 		}
++		if (m_AnyPointTeleport && eventData.button == PointerEventData.InputButton.Left && !m_ShiLiActive && !m_Teleport)
++		{
++			GameObject hitGo = eventData.pointerPressRaycast.gameObject;
++			// 点到地图图标时事件会冒泡到 mask，交给图标自己的点击回调，避免重复扣费/传送
++			if (hitGo == null || (hitGo != mask.gameObject && hitGo.GetComponent<Button>() == null))
++			{
++				TeleportToAnyPoint(vector2);
++			}
++			return;
++		}
+ 		if (!m_ShiLiActive)
+ 		{
+ 			if (eventData.button == PointerEventData.InputButton.Left && !m_Teleport)
+@@ -3647,6 +3806,30 @@
+ 		}
+ 	}
+ 
++	// 任意点传送：地图坐标只有 x/z，先投影到 NavMesh，再走官方传送与收尾流程
++	private void TeleportToAnyPoint(Vector3 worldPos)
++	{
++		Vector3 probe = worldPos;
++		probe.y += 2f;
++		if (!MoveComponent.GetPositionOnNavMesh(probe, out var hitPos, 10f))
++		{
++			Tools.ShowItemUsedPop("该位置无法到达");
++			return;
++		}
++		if (AnyPointTeleportCost > WorldManager.Instance.m_PlayerEntity.m_AttriManager.GetAttriResult(AttriType.Money))
++		{
++			Tools.ShowItemUsedPop(Stringlang.GetStr(308700355L));
++			return;
++		}
++		WorldManager.Instance.m_PlayerEntity.m_AttriManager.ModAttriField(AttriType.Money, -AnyPointTeleportCost);
++		InteractOther.TeleportTargetGuid = 0;
++		WorldManager.Instance.TeleportToPos(hitPos);
++		PlayerController.Instance.m_PlayerStateComponent.EnterState(PlayerStateComponent.MoveState.MS_IDLE);
++		RoleInteract.Instance?.DisableInteract();
++		m_AnyPointTeleport = false;
++		OnClickClose();
++	}
++
+ 	private void OnPointerMouseDown(PointerEventData eventData)
+ 	{
+ 		if (m_CurMouseCursorType == MouseCursorType.None && eventData.button == PointerEventData.InputButton.Right)
+@@ -4109,12 +4292,10 @@
+ 	private void OnTeleportClick(NpcEntity npcEntity)
+ 	{
+ 		RoleInteract roleInteract = MainUILayer.Instance.FindOrElsePushForm(FormType.FORM_TYPE_RoleInteract, "RoleInteract") as RoleInteract;
+-		if (roleInteract != null)
+-		{
+-			roleInteract.OnEnterTeleport();
+-			roleInteract.otherInteract.iNTERACTTYPE = NpcInteract.INTERACT_TYPE.IT_TELEPORT;
+-			roleInteract.otherInteract.gameObject.SetActivate(active: true);
+-			roleInteract.otherInteract.SetInteract(m_TelePortGuid, npcEntity.guid);
++		if (roleInteract != null && roleInteract.otherInteract != null)
++		{
++			long stationGuid = ((m_TelePortGuid == 0L) ? PlayerController.Instance.m_PlayerEntity.m_curNpcTalkID : m_TelePortGuid);
++			roleInteract.otherInteract.TeleportToTarget(stationGuid, npcEntity.guid);
+ 		}
+ 		ExitMarkState();
+ 		ExitLeftScrollSelectState();
+@@ -4126,20 +4307,16 @@
+ 		{
+ 			return;
+ 		}
+-		m_TelePortGuid = 2100L;
+-		long num = ((m_TelePortGuid == 0L) ? PlayerController.Instance.m_PlayerEntity.m_curNpcTalkID : m_TelePortGuid);
+-		if (npcEntity.guid != num && (WorldManager.Instance.m_PlayerEntity.m_itemStorage.GetItemCount(37411L) >= 1 || WorldManager.Instance.m_PlayerEntity.m_itemStorage.GetItemCount(600005L) >= 1))
+-		{
+-			RoleInteract roleInteract = MainUILayer.Instance.FindOrElsePushForm(FormType.FORM_TYPE_RoleInteract, "RoleInteract") as RoleInteract;
+-			if (roleInteract != null)
+-			{
+-				roleInteract.OnInit(null, RoleInteract.Instance.GetNpcInteracts(m_TelePortGuid), teleport: true);
+-				roleInteract.OnEnterTeleport();
+-				roleInteract.otherInteract.iNTERACTTYPE = NpcInteract.INTERACT_TYPE.IT_TELEPORT;
+-				roleInteract.otherInteract.gameObject.SetActivate(active: true);
+-				roleInteract.otherInteract.SetInteract(m_TelePortGuid, npcEntity.guid);
+-			}
+-			OnSetTelePort(0L);
++		// 地图点驿站直接传送：不再要求传送道具、不再经过驿站面板二次确认
++		if (npcEntity.guid == 2100L)
++		{
++			return;
++		}
++		RoleInteract roleInteract = MainUILayer.Instance.FindOrElsePushForm(FormType.FORM_TYPE_RoleInteract, "RoleInteract") as RoleInteract;
++		if (roleInteract != null && roleInteract.otherInteract != null && roleInteract.otherInteract.TeleportToTarget(2100L, npcEntity.guid))
++		{
++			ExitMarkState();
++			ExitLeftScrollSelectState();
+ 		}
+ 	}
+ 

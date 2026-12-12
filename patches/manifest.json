@@ -1,12 +1,12 @@
 {
   "schema": "nextjh-patches/v1",
-  "generated": "2026-12-12 16:26:03",
+  "generated": "2026-12-12 20:15:50",
   "baselineSource": "git:baseline/original",
   "baselineTag": "baseline/original",
   "current": "src",
-  "entryCount": 32,
+  "entryCount": 33,
   "buildFixCount": 7,
-  "customLogicCount": 25,
+  "customLogicCount": 26,
   "newFileCount": 1,
   "entries": [
     {
@@ -42,7 +42,7 @@
       "isNew": true,
       "hunks": 1,
       "baselineSha256": "",
-      "modifiedSha256": "3fb35e502b4b093365ea84ca7e153682b23958dfb3f476471904a11c3a550ff6",
+      "modifiedSha256": "b542e772958e5a85217fd09df6a2c70ee69e0f06e23839d1245fb0b9270211fd",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -100,9 +100,21 @@
       "diff": "GameScript.Scripts.FLY__QingShenGongState.cs.diff",
       "kind": "自定义逻辑",
       "isNew": false,
-      "hunks": 7,
+      "hunks": 8,
       "baselineSha256": "d38152cc222fece8df79cddef3685bb8b694d576b9cba3c6aa3ada562f6b48eb",
-      "modifiedSha256": "302330ca16a5fcc1399a90751f54bf167f9cda60aff25e07fe84f241f59671c6",
+      "modifiedSha256": "9f3a773cd035823d6bcb9f4a38d6d68ca8946d6b1dbbfec0cae490d403adaa06",
+      "note": "自定义逻辑改动（建议在此补充说明）"
+    },
+    {
+      "id": "InteractOther.cs",
+      "source": "InteractOther.cs",
+      "patch": "InteractOther.cs.json",
+      "diff": "InteractOther.cs.diff",
+      "kind": "自定义逻辑",
+      "isNew": false,
+      "hunks": 1,
+      "baselineSha256": "cc8eef4f9c51e9e1f0acea2b3ff8920420902eb1925a17c068acc439f886f788",
+      "modifiedSha256": "50ca1e01f7295548fd537dd0f898f041fd329bd5f276e132f1cd599032768da5",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -148,9 +160,9 @@
       "diff": "MapViewNew.cs.diff",
       "kind": "编译修补",
       "isNew": false,
-      "hunks": 6,
+      "hunks": 15,
       "baselineSha256": "8210fe69c684e836032a5c7a110219193c4b39c7bfa2a02e366445041dab49ae",
-      "modifiedSha256": "f526a4c061a0ca3bb9ac6a98d05c24ca8abc86a873a6d293af0f9854d5e94342",
+      "modifiedSha256": "fab3393c9d99e56939a8248560ebf0404ac901ba350fe7c80ec4b4792de072a6",
       "note": "编译修补：类型别名（DOTween / VisualScripting 同名 Sequence）"
     },
     {
@@ -210,7 +222,7 @@
       "isNew": false,
       "hunks": 4,
       "baselineSha256": "561b5a395934b32707d67faca9a295138351856741333944d51ee8d1eccd5dd3",
-      "modifiedSha256": "5c8a36b858447dfd44830fb4c459c6f98985334edf46bc6077c1a6e01f88fffa",
+      "modifiedSha256": "a2ce2bc3f4b8266e26288f66e8ba70750b9bfcf43e4671e18f1abc3197e3723e",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {
@@ -306,7 +318,7 @@
       "isNew": false,
       "hunks": 6,
       "baselineSha256": "3ee1f44b446a2c2c01bb819ba0aea1add89303b57744005f9f21f40cb251f136",
-      "modifiedSha256": "2e458ffc558edf6a79b9cc23a0f0443763fd6fa53bf9e1c0a3764a3bf998c5d9",
+      "modifiedSha256": "c112e8e09b0393126d0b2e8b69641d6113da0372d6fc31b33df7be4791bc75d8",
       "note": "自定义逻辑改动（建议在此补充说明）"
     },
     {

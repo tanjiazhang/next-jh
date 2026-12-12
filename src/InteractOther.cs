@@ -1060,6 +1060,24 @@ public class InteractOther : MonoBehaviour
 		}
 	}
 
+	// 地图直传：复用同一套条件/扣费/落地流程，不经过驿站面板二次确认
+	public bool TeleportToTarget(long stationGuid, long targetGuid)
+	{
+		List<int> teleports = TeleportTrans.GetTeleports(stationGuid);
+		for (int i = 0; i < teleports.Count; i++)
+		{
+			TeleportTrans info = TeleportTrans.GetInfo(teleports[i]);
+			if (info == null || info.teleportTarget != targetGuid)
+			{
+				continue;
+			}
+			teleportData = info;
+			onTeleportClick();
+			return true;
+		}
+		return false;
+	}
+
 	private void onTeleportClick()
 	{
 		if (teleportData == null)

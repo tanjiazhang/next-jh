@@ -43,10 +43,13 @@
  		if (m_QingGongCd.TryGetValue(nodeId, out var value) && value - Time.realtimeSinceStartup > 0f)
  		{
  			return true;
-@@ -74,6 +101,20 @@
+@@ -74,7 +101,29 @@
  		QingGong_node infoById = QingGong_node.GetInfoById(nodeId);
  		if (infoById != null && infoById.cd > 0)
  		{
+-			m_QingGongCd[infoById.id] = (float)infoById.cd / 1000f + Time.realtimeSinceStartup;
++			float cdSeconds = (float)infoById.cd / 1000f;
++			float remaining = cdSeconds;
 +			if (s_QingShenGongCountMode && infoById.groupId == QingShenGongGroup)
 +			{
 +				if (m_QingShenUseCount == 0)
@@ -58,9 +61,16 @@
 +				{
 +					return;
 +				}
++				// 第 3 次只冷却本周期剩余时间，而不是重新计一个完整 CD
++				remaining = cdSeconds - (Time.realtimeSinceStartup - m_QingShenWindowStart);
 +				m_QingShenUseCount = 0;
 +				m_QingShenWindowStart = -1f;
 +			}
- 			m_QingGongCd[infoById.id] = (float)infoById.cd / 1000f + Time.realtimeSinceStartup;
++			if (remaining < 0f)
++			{
++				remaining = 0f;
++			}
++			m_QingGongCd[infoById.id] = remaining + Time.realtimeSinceStartup;
  			MPEventManager.Instance.AddNewEventSingle(MPETypes.UPDATE_HEADBUFF);
  		}
+ 	}
