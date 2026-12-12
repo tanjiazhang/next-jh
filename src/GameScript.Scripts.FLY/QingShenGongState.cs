@@ -104,7 +104,8 @@ internal class QingShenGongState : IPlayerState
 		}
 		PlayerController.Instance.m_AnimationComponent.PlayAnim(animName, 0.15f);
 		PlayerController.Instance.CastEffect(9980L, null, 0L);
-		m_DashTime = stateComponent.m_PlayerStateData.m_DashTime;
+		// dash 过程缩短到一半（0.5s -> 0.25s），配合水平位移倍率 2 倍
+		m_DashTime = stateComponent.m_PlayerStateData.m_DashTime * 0.5f;
 		m_DashTimer = m_DashTime;
 		m_DashSpeed = stateComponent.m_PlayerStateData.m_DashSpeed;
 		stateComponent.m_IsDashing = true;

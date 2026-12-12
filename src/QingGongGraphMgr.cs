@@ -101,6 +101,8 @@ public class QingGongGraphMgr
 		QingGong_node infoById = QingGong_node.GetInfoById(nodeId);
 		if (infoById != null && infoById.cd > 0)
 		{
+			float cdSeconds = (float)infoById.cd / 1000f;
+			float remaining = cdSeconds;
 			if (s_QingShenGongCountMode && infoById.groupId == QingShenGongGroup)
 			{
 				if (m_QingShenUseCount == 0)
@@ -112,10 +114,16 @@ public class QingGongGraphMgr
 				{
 					return;
 				}
+				// 第 3 次只冷却本周期剩余时间，而不是重新计一个完整 CD
+				remaining = cdSeconds - (Time.realtimeSinceStartup - m_QingShenWindowStart);
 				m_QingShenUseCount = 0;
 				m_QingShenWindowStart = -1f;
 			}
-			m_QingGongCd[infoById.id] = (float)infoById.cd / 1000f + Time.realtimeSinceStartup;
+			if (remaining < 0f)
+			{
+				remaining = 0f;
+			}
+			m_QingGongCd[infoById.id] = remaining + Time.realtimeSinceStartup;
 			MPEventManager.Instance.AddNewEventSingle(MPETypes.UPDATE_HEADBUFF);
 		}
 	}

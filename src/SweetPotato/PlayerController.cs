@@ -2842,6 +2842,9 @@ public class PlayerController : UnitController
 				if (moveState == PlayerStateComponent.MoveState.MS_DASH_FRONT || moveState == PlayerStateComponent.MoveState.MS_DASH_BACK || moveState == PlayerStateComponent.MoveState.MS_DASH_LEFT || moveState == PlayerStateComponent.MoveState.MS_DASH_RIGHT)
 				{
 					deltaPosition.y = 0f;
+					// dash 水平位移倍率：2 倍速度配合 0.5 倍时长，总位移不变
+					deltaPosition.x *= 2f;
+					deltaPosition.z *= 2f;
 				}
 			}
 			if (m_EnableRootMoveGravity)
