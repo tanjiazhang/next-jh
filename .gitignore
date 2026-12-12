@@ -19,3 +19,5 @@ patches/_selftest/
 .idea/
 Thumbs.db
 Desktop.ini
+bin
+patches
